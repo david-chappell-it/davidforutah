@@ -1,0 +1,4 @@
+title: David for Utah
+url: https://davidforutah.com
+markdown: kramdown
+exclude: [README.md, Gemfile, Gemfile.lock]

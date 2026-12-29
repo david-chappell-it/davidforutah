@@ -1,0 +1,1358 @@
+{% raw %}
+<!-- CENTRAL EDIT SECTION - see the top of this script for amounts & ordering -->
+<script>
+/* =========================================================================
+   CENTRAL EDIT SECTION - the only place to touch for routine edits.
+   All dollar figures are $millions. Enter every number manually.
+   Percentages are computed automatically from year-over-year differences.
+
+   Structure per year:
+     income_tax / sales_tax / other_gf  - revenue source totals
+     it_to_*  / st_to_*  / othgf_to_*  - how each source splits into funds
+     usf_to_* / itf_to_* / gf_to_*     - how each fund flows to spending
+       spending keys: pubed, k12add, meals, xfr_edu, higher, transp,
+                      transadd, pothole, soc, crim, econ_admin, xfr_gf, ess, cred, transit
+   ========================================================================= */
+
+const BUDGET_DATA = {
+
+  /* ------------------------------------------------------------------ 2026 */
+  2026: {
+    income_tax:  7777,
+    sales_tax:   3234,
+    other_gf:     772,
+
+    it_to_usf:  5237,  it_to_itf:  2540,  it_to_gf:     0,
+    st_to_usf:     0,  st_to_itf:     0,  st_to_gf:  3234,
+    othgf_to_usf:  0,  othgf_to_itf:  0,  othgf_to_gf: 772,
+
+    usf_to_pubed:  4974,  usf_to_k12add:    0,  usf_to_meals:    0,  usf_to_xfr_edu:  263,
+    usf_to_higher:    0,  usf_to_transp:    0,  usf_to_transadd: 0,  usf_to_soc:        0,
+    usf_to_crim:      0,  usf_to_econ_admin:0,  usf_to_xfr_gf:  0,  usf_to_ess:        0,
+    usf_to_cred:      0,  usf_to_transit:   0,
+
+    itf_to_pubed:     0,  itf_to_k12add:    0,  itf_to_meals:    0,  itf_to_xfr_edu:  986,
+    itf_to_higher: 1362,  itf_to_transp:  192,  itf_to_transadd: 0,  itf_to_soc:        0,
+    itf_to_crim:      0,  itf_to_econ_admin:0,  itf_to_xfr_gf:   0,  itf_to_ess:        0,
+    itf_to_cred:      0,  itf_to_transit:   0,
+
+    gf_to_pubed:      0,  gf_to_k12add:     0,  gf_to_meals:     0,  gf_to_xfr_edu:     0,
+    gf_to_higher:   427,  gf_to_transp:   194,  gf_to_transadd:  0,  gf_to_soc:      1517,
+    gf_to_crim:     974,  gf_to_econ_admin:894,  gf_to_xfr_gf:  0,  gf_to_ess:         0,
+    gf_to_cred:       0,  gf_to_transit:    0,
+    usf_to_pothole:   0,  itf_to_pothole:   0,  gf_to_pothole:    0,
+  },
+  2027: {
+    income_tax:  8091,
+    sales_tax:   3354,
+    other_gf:     908,
+
+    it_to_usf:  5449,  it_to_itf:  2642,  it_to_gf:     0,
+    st_to_usf:     0,  st_to_itf:     0,  st_to_gf:  3354,
+    othgf_to_usf:  0,  othgf_to_itf:  0,  othgf_to_gf: 908,
+
+    usf_to_pubed:  4974,  usf_to_k12add:    300,  usf_to_meals:    149,  usf_to_xfr_edu:    26,
+    usf_to_higher:    0,  usf_to_transp:    0,  usf_to_transadd: 0,  usf_to_soc:        0,
+    usf_to_crim:      0,  usf_to_econ_admin:0,  usf_to_xfr_gf:  0,  usf_to_ess:        0,
+    usf_to_cred:      0,  usf_to_transit:   0,
+
+    itf_to_pubed:     0,  itf_to_k12add:    0,  itf_to_meals:    0,  itf_to_xfr_edu: 1000,
+    itf_to_higher: 1642,  itf_to_transp:    0,  itf_to_transadd: 0,  itf_to_soc:        0,
+    itf_to_crim:      0,  itf_to_econ_admin:0,  itf_to_xfr_gf:   0,  itf_to_ess:        0,
+    itf_to_cred:      0,  itf_to_transit:   0,
+
+    gf_to_pubed:      0,  gf_to_k12add:     0,  gf_to_meals:     0,  gf_to_xfr_edu:     0,
+    gf_to_higher:   150,  gf_to_transp:   596,  gf_to_transadd:  0,  gf_to_soc:      1574,
+    gf_to_crim:    1000,  gf_to_econ_admin:712,  gf_to_xfr_gf:  0,  gf_to_ess:        50,
+    gf_to_cred:      50,  gf_to_transit:   50,
+    usf_to_pothole:   0,  itf_to_pothole:   0,  gf_to_pothole:    80,
+  },
+
+  2028: {
+    income_tax:  8431,
+    sales_tax:   3481,
+    other_gf:     943,
+
+    it_to_usf:  5665,  it_to_itf:  2766,  it_to_gf:     0,
+    st_to_usf:     0,  st_to_itf:     0,  st_to_gf:  3481,
+    othgf_to_usf:  0,  othgf_to_itf:  0,  othgf_to_gf: 943,
+
+    usf_to_pubed:  4974,  usf_to_k12add:  500,  usf_to_meals:   165,  usf_to_xfr_edu:   26,
+    usf_to_higher:    0,  usf_to_transp:    0,  usf_to_transadd: 0,  usf_to_soc:        0,
+    usf_to_crim:      0,  usf_to_econ_admin:0,  usf_to_xfr_gf:   0,  usf_to_ess:        0,
+    usf_to_cred:      0,  usf_to_transit:   0,
+
+    itf_to_pubed:     0,  itf_to_k12add:    0,  itf_to_meals:    0,  itf_to_xfr_edu: 1009,
+    itf_to_higher: 1757,  itf_to_transp:    0,  itf_to_transadd: 0,  itf_to_soc:        0,
+    itf_to_crim:      0,  itf_to_econ_admin:0,  itf_to_xfr_gf:   0,  itf_to_ess:        0,
+    itf_to_cred:      0,  itf_to_transit:   0,
+
+    gf_to_pubed:      0,  gf_to_k12add:     0,  gf_to_meals:     0,  gf_to_xfr_edu:     0,
+    gf_to_higher:    71,  gf_to_transp:   460,  gf_to_transadd:  0,  gf_to_soc:      1650,
+    gf_to_crim:    1003,  gf_to_econ_admin:753,  gf_to_xfr_gf:  0,  gf_to_ess:        200,
+    gf_to_cred:      200,  gf_to_transit:  57,
+    usf_to_pothole:   0,  itf_to_pothole:   0,  gf_to_pothole:    30,
+  },
+
+  2029: {
+    income_tax:  8768,
+    sales_tax:   3614,
+    other_gf:     978,
+
+    it_to_usf:  5858,  it_to_itf:  2910,  it_to_gf:     0,
+    st_to_usf:     0,  st_to_itf:     0,  st_to_gf:  3614,
+    othgf_to_usf:  0,  othgf_to_itf:  0,  othgf_to_gf: 978,
+
+    usf_to_pubed:  4974,  usf_to_k12add:  700,  usf_to_meals:   158,  usf_to_xfr_edu:   26,
+    usf_to_higher:    0,  usf_to_transp:    0,  usf_to_transadd: 0,  usf_to_soc:        0,
+    usf_to_crim:      0,  usf_to_econ_admin:0,  usf_to_xfr_gf:   0,  usf_to_ess:        0,
+    usf_to_cred:      0,  usf_to_transit:   0,
+
+    itf_to_pubed:     0,  itf_to_k12add:    0,  itf_to_meals:    0,  itf_to_xfr_edu: 1035,
+    itf_to_higher: 1875,  itf_to_transp:    0,  itf_to_transadd: 0,  itf_to_soc:        0,
+    itf_to_crim:      0,  itf_to_econ_admin:0,  itf_to_xfr_gf:   0,  itf_to_ess:        0,
+    itf_to_cred:      0,  itf_to_transit:   0,
+
+    gf_to_pubed:      0,  gf_to_k12add:     0,  gf_to_meals:     0,  gf_to_xfr_edu:     0,
+    gf_to_higher:    0,  gf_to_transp:   480,  gf_to_transadd:  0,  gf_to_soc:      1711,
+    gf_to_crim:    1005,  gf_to_econ_admin:800,  gf_to_xfr_gf:  0,  gf_to_ess:        250,
+    gf_to_cred:      250,  gf_to_transit:  64,
+    usf_to_pothole:   0,  itf_to_pothole:   0,  gf_to_pothole:    32,
+  },
+
+  2030: {
+    income_tax:  9101,
+    sales_tax:   3751,
+    other_gf:    1015,
+
+    it_to_usf:  6063,  it_to_itf:  3038,  it_to_gf:     0,
+    st_to_usf:     0,  st_to_itf:     0,  st_to_gf:  3751,
+    othgf_to_usf:  0,  othgf_to_itf:  0,  othgf_to_gf: 1015,
+
+    usf_to_pubed:  4974,  usf_to_k12add:  905,  usf_to_meals:   158,  usf_to_xfr_edu:   26,
+    usf_to_higher:    0,  usf_to_transp:    0,  usf_to_transadd: 0,  usf_to_soc:        0,
+    usf_to_crim:      0,  usf_to_econ_admin:0,  usf_to_xfr_gf:   0,  usf_to_ess:        0,
+    usf_to_cred:      0,  usf_to_transit:   0,
+
+    itf_to_pubed:     0,  itf_to_k12add:    0,  itf_to_meals:    0,  itf_to_xfr_edu: 1088,
+    itf_to_higher: 1950,  itf_to_transp:    0,  itf_to_transadd: 0,  itf_to_soc:        0,
+    itf_to_crim:      0,  itf_to_econ_admin:0,  itf_to_xfr_gf:   0,  itf_to_ess:        0,
+    itf_to_cred:      0,  itf_to_transit:   0,
+
+    gf_to_pubed:      0,  gf_to_k12add:     0,  gf_to_meals:     0,  gf_to_xfr_edu:     0,
+    gf_to_higher:    0,  gf_to_transp:   480,  gf_to_transadd:  0,  gf_to_soc:      1817,
+    gf_to_crim:    1035,  gf_to_econ_admin:825,  gf_to_xfr_gf:  0,  gf_to_ess:        258,
+    gf_to_cred:      258,  gf_to_transit:  60,
+    usf_to_pothole:   0,  itf_to_pothole:   0,  gf_to_pothole:    33,
+  },
+
+  2031: {
+    income_tax:  9429,
+    sales_tax:   3894,
+    other_gf:    1054,
+
+    it_to_usf:  6352,  it_to_itf:  3077,  it_to_gf:     0,
+    st_to_usf:     0,  st_to_itf:     0,  st_to_gf:  3894,
+    othgf_to_usf:  0,  othgf_to_itf:  0,  othgf_to_gf: 1054,
+
+    usf_to_pubed:  4974,  usf_to_k12add:  1194,  usf_to_meals:   158,  usf_to_xfr_edu:   26,
+    usf_to_higher:    0,  usf_to_transp:    0,  usf_to_transadd: 0,  usf_to_soc:        0,
+    usf_to_crim:      0,  usf_to_econ_admin:0,  usf_to_xfr_gf:   0,  usf_to_ess:        0,
+    usf_to_cred:      0,  usf_to_transit:   0,
+
+    itf_to_pubed:     0,  itf_to_k12add:    0,  itf_to_meals:    0,  itf_to_xfr_edu: 1090,
+    itf_to_higher: 1987,  itf_to_transp:    0,  itf_to_transadd: 0,  itf_to_soc:        0,
+    itf_to_crim:      0,  itf_to_econ_admin:0,  itf_to_xfr_gf:   0,  itf_to_ess:        0,
+    itf_to_cred:      0,  itf_to_transit:   0,
+
+    gf_to_pubed:      0,  gf_to_k12add:     0,  gf_to_meals:     0,  gf_to_xfr_edu:     0,
+    gf_to_higher:    0,  gf_to_transp:   520,  gf_to_transadd:  0,  gf_to_soc:      1880,
+    gf_to_crim:    1065,  gf_to_econ_admin:855,  gf_to_xfr_gf:  0,  gf_to_ess:        266,
+    gf_to_cred:      266,  gf_to_transit:  62,
+    usf_to_pothole:   0,  itf_to_pothole:   0,  gf_to_pothole:    34,
+  },
+
+  2032: {
+    income_tax:  9759,
+    sales_tax:   4042,
+    other_gf:    1094,
+
+    it_to_usf:  6578,  it_to_itf:  3181,  it_to_gf:     0,
+    st_to_usf:     0,  st_to_itf:     0,  st_to_gf:  4042,
+    othgf_to_usf:  0,  othgf_to_itf:  0,  othgf_to_gf: 1094,
+
+    usf_to_pubed:  4974,  usf_to_k12add:  1415,  usf_to_meals:   163,  usf_to_xfr_edu:   26,
+    usf_to_higher:    0,  usf_to_transp:    0,  usf_to_transadd: 0,  usf_to_soc:        0,
+    usf_to_crim:      0,  usf_to_econ_admin:0,  usf_to_xfr_gf:   0,  usf_to_ess:        0,
+    usf_to_cred:      0,  usf_to_transit:   0,
+
+    itf_to_pubed:     0,  itf_to_k12add:    0,  itf_to_meals:    0,  itf_to_xfr_edu: 1128,
+    itf_to_higher: 2053,  itf_to_transp:    0,  itf_to_transadd: 0,  itf_to_soc:        0,
+    itf_to_crim:      0,  itf_to_econ_admin:0,  itf_to_xfr_gf:   0,  itf_to_ess:        0,
+    itf_to_cred:      0,  itf_to_transit:   0,
+
+    gf_to_pubed:      0,  gf_to_k12add:     0,  gf_to_meals:     0,  gf_to_xfr_edu:     0,
+    gf_to_higher:    0,  gf_to_transp:   550,  gf_to_transadd:  0,  gf_to_soc:      1956,
+    gf_to_crim:    1100,  gf_to_econ_admin:880,  gf_to_xfr_gf:  0,  gf_to_ess:        275,
+    gf_to_cred:      275,  gf_to_transit:  65,
+    usf_to_pothole:   0,  itf_to_pothole:   0,  gf_to_pothole:    35,
+  },
+
+};
+
+/* ---- AMOUNTS: savings-account (one-time) chart flows, $M ---- */
+const ONETIME_FLOWS = {
+  edu_res:  1345,  // ITF Budget Reserve $904M + Public Education Stabilization Account $441M
+  gen_res:   509,  // GF Budget Reserve $334M + Medicaid Budget Stabilization $107M + State Disaster Recovery $68M
+  pris_pot:  125,  // cancelled Gunnison prison expansion
+  i15_pot:  1700,  // cancel I-15 lane expansion
+  eff_pot:   130,  // agency efficiency sweeps (5% reduction exercise)
+  edu_keep:  300,  // ~25% of education reserves kept banked
+  gen_keep:  134,  // ~25% of general reserves kept banked
+  pot_gsl:   1500,  // Great Salt Lake: water rights, canal improvements, efficiency
+  pot_edu:    500,  // K-12 one-time: infrastructure, technology, deferred maintenance
+  pot_hous:  1000,  // small developer loans + emergency housing and first-time buyer support
+  pot_transit: 370, // transit infrastructure: buses, stations, rail capital
+  pot_debt:     5,  // erase all student cafeteria debt statewide
+  // Math check: pool in = (1345-300)+(509-134)+125+1700+130 = 1045+375+125+1700+130 = 3375
+  //             pool out = 1500+500+1000+370+5 = 3375 ✓
+};
+
+/* ---- NODE ORDER: top-to-bottom order of spending-side nodes ---- */
+const SPENDING_ORDER = ['meals','k12add','pubed','xfr_edu','higher','transadd','pothole','transit','transp','soc','crim','econ_admin','xfr_gf','ess','cred'];
+
+/* ---- FLOW ORDER: flows whose TARGET is listed here stack in this order ---- */
+const FLOW_ORDER = ['meals','k12add','pubed','xfr_edu','higher','transp','transadd','pothole','transit','soc','crim','econ_admin','xfr_gf','ess','cred'];
+
+/* ---- SOURCE ORDER: for a given source node, top-to-bottom order of outgoing flows ---- */
+const SOURCE_ORDER = {
+  usf: ['k12add', 'pubed', 'meals', 'xfr_edu'],
+};
+</script>
+
+
+
+
+<title>Utah's Budget and How I'd Change It</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3-sankey/0.12.3/d3-sankey.min.js"></script>
+<style>
+  @font-face { font-family:'VS John Muir Serif'; src:url('/assets/fonts/VSJohnMuirSerif.woff2') format('woff2'); }
+  @font-face { font-family:'VS Trailhead'; src:url('/assets/fonts/VSTrailhead-Clean.woff2') format('woff2'); }
+  @font-face { font-family:'VS Trailbum'; src:url('/assets/fonts/VSTrailbum.woff2') format('woff2'); }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:#dcd2ab;font-family:'VS Trailhead','Fredoka',sans-serif;min-height:100vh;line-height:1.15}
+  :root{--card:#ebe5cc;--border:#c4b88a;--brown:#7e4f14;--brown-dark:#4a2e07;--green:#59841b;--green-light:#e8f5d4;--green-dark:#2d4a0a;--orange:#e8581e;--amber:#ffa71b;--light:#f2efe2;--muted:#7a6548;--red:#c0392b}
+  .page{max-width:980px;margin:0 auto;padding:1.25rem 1rem 3rem}
+  .banner{background:var(--green);color:var(--amber);text-align:center;padding:.5rem 1rem;font-size:13px;font-weight:600}
+  .wip-banner{background:var(--green);color:var(--amber);text-align:center;padding:.5rem 1rem;font-size:13px;font-weight:600;letter-spacing:.08em}
+  h1{font-family:'VS John Muir Serif',serif;color:var(--green);font-size:clamp(1.7rem,5.5vw,2.5rem);margin-top: 1rem !important;margin-bottom:0rem !important}
+  h2{font-family:'VS John Muir Serif',serif;color:var(--green);font-size:clamp(1.15rem,4vw,1.6rem);margin-top:.2rem !important;margin-bottom:.2rem !important}
+  .sub{font-size:14.5px;color:var(--brown-dark);line-height:1.15;margin-bottom:1.2rem !important}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.25rem;margin-bottom:1.4rem}
+  .lede{font-size:14px;color:var(--brown-dark);line-height:1.15;margin-bottom:1rem !important}
+  b{font-size:1.08em}
+  .lede b{color:var(--brown)}
+  .ital{font-style:italic}
+  .smalltext{font-size:12px;color:var(--muted);line-height:1.15;margin-top:.8rem !important}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:1rem 0 .4rem}
+  .stat{background:var(--light);border:2px solid var(--border);border-radius:12px;padding:.9rem;text-align:center}
+  .stat .n{font-family:'VS John Muir Serif',serif;font-size:1.5rem;color:var(--green-dark);margin-bottom:-5px !important}
+  .stat nsub,.stat .nsub{display:block;font-family:'VS Trailhead','Fredoka',sans-serif;font-size:1rem;color:var(--green-dark);font-weight:500;margin-top:0 !important; margin-bottom:4px !important}
+  .stat .l{font-size:12px;color:var(--muted);margin-top:2px !important;line-height:1.4}
+  .yr-bar{display:flex;gap:6px;flex-wrap:wrap;margin:.8rem 0 .rem}
+  .yr-btn{padding:5px 14px 6px;border-radius:6px;border:1px solid var(--border);background:var(--light);cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;color:var(--brown);transition:all .18s ease;line-height:1.2}
+  .yr-tag{display:block;font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin-top:1px !important}
+  .yr-btn:hover{border-color:var(--brown);background:var(--card)}
+  .yr-btn.on{background:#59841b;border-color:#3d6010;color:#fff}
+  .yr-label{font-size:13px;color:var(--muted);margin-bottom:0.4rem !important}
+  /* ── wide sankey card breaks out of the page column ── */
+  .card-wide {
+    width: min(99vw, 1900px);
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: none;
+  }
+  @media(max-width:860px){
+    .card-wide { width: clamp(300px, 96vw, 98vw); }
+  }
+  #sankey-main{position:relative;margin:0.5rem 0 0;padding-bottom:0.5rem}
+  #sankey-main svg{width:100%;height:auto;display:block;overflow:visible}
+  svg.viz-static{width:100%;height:auto;display:block}
+  .s-label{font-size:var(--sl-fs,14px);font-weight:600;fill:#4a2e07;font-family:'VS Trailhead','Fredoka',sans-serif;cursor:help}
+  .s-amt{font-size:var(--sa-fs,12.5px);fill:#7a6548;font-family:'VS Trailhead','Fredoka',sans-serif}
+  .s-delta{display:none;font-size:10px;font-weight:800;fill:#2d4a0a;font-family:'VS Trailhead','Fredoka',sans-serif}
+  .s-detail{font-size:var(--sd-fs,10px);fill:#7a6548;font-family:'VS Trailhead','Fredoka',sans-serif}
+  .flow-growth{stroke-opacity:.72}
+.tooltip{position:absolute;background:#fff;border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:12px;color:var(--brown-dark);line-height:1.15;max-width:250px;pointer-events:none;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .note{font-size:13px;color:var(--brown-dark);line-height:1.4;margin-top:1rem !important;padding-top:.75rem;border-top:1px solid var(--border)}
+  .note b{color:var(--green-dark)}
+  .note.warn{color:var(--brown-dark)}
+  .note.warn b{color:var(--brown)}
+  .yr-note-wrap{margin-top:1.1rem;padding-top:.9rem}
+  .yr-note-header{font-family:'VS John Muir Serif',serif;font-size:clamp(1rem,3.5vw,1.25rem);color:var(--green);margin-bottom:.15rem}
+  .yr-note-sub{font-size:16px;color:var(--green);opacity:.75;margin-bottom:.55rem;font-weight:500}
+  .yr-note-body{font-size:13px;color:var(--brown-dark);line-height:1.5}
+  .disclaimer{font-size:12px;color:var(--muted);line-height:1.4;padding:1rem 0 0;border-top:1px solid var(--border);margin-bottom:1.4rem}
+  .area-legend{font-size:12px;color:var(--brown-dark);line-height:1.15;margin-top:.6rem !important}
+  .area-legend .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  #sankey-main svg,svg.viz-static{overflow:visible}
+  @media(max-width:640px){.page{padding:1rem .85rem 2rem}.card{padding:1rem}.stats{grid-template-columns:repeat(2,1fr)}.yr-btn{padding:6px 10px;font-size:12px}.tooltip{max-width:80vw;font-size:11px}}
+</style>
+<div class="wip-banner" id="wip-banner">✱ NEW TOOL ✱ <br/> <i style="font-size: 0.85em; color: #ffa71b; font-weight: 400;">Submit corrections to info@davidforutah.com</i></div>
+<div class="page">
+<h1 style="text-align:center">Utah's Budget</h1>
+<h2 style="color:#6a8d48; text-align:center; font-family:'VS trailbum'; margin-bottom:2rem !important"><i> ✱ And How I'd Change It ✱</i></h2>
+<p class="sub">This tool has been designed to help you follow how Utah brings in and spends money. Here I present the actual 2026 budget, then my plan implemented over the next 6 years. It is fully paid for by cuts to corporate welfare, programs that unfairly benefit the wealthy, and administrative inefficiencies, with no tax rate increases.</p>
+<div class="stats">
+<div class="stat"><div class="n">$37.5B</div><div class="l"><nsub>All 2026 Appropriations</nsub><p>This is ALL the money Utah spends: state funds, federal grants, dedicated credits, and other pass-throughs combined. The Legislature only directly controls about $11.8B of it; the rest comes with strings attached from Washington or is earmarked by law.</p></div></div>
+<div class="stat"><div class="n">$3.8B</div><div class="l"><nsub>2026 Dedicated Credits</nsub><p>Dedicated credits are money that state agencies earn by providing specific services or goods. Instead of going into the general state fund, this money is "dedicated" back to that agency to fund their specific operations.</p></div></div>
+<div class="stat" style="grid-column:span 2"><div class="n">$11.8B</div><div class="l"><nsub>2026 State Fund Appropriations</nsub><p>This is the money the Legislature has the most control over. Money from taxes and other revenue are held in bank accounts or "funds." Income tax is constitutionally earmarked for education and is split into the Uniform School Fund (which generally goes to K-12 schools) and the Income Tax Fund (higher ed, special ed, disability services, etc.). The General Fund pays for pretty much everything else. Federal funds, dedicated credits, and other pass-throughs are separate from state fund appropriations.</p></div></div>
+</div>
+<div class="card">
+<h2>State fund appropriations</h2>
+<p class="lede"> Select a year and watch how my plan would change the flow of money. <script>document.write(window.matchMedia('(pointer:coarse)').matches ? 'Tap' : 'Hover over') </script> anything to see details.</p>
+<div class="yr-label">Select a year:</div>
+<div class="yr-bar" id="yr-bar"></div>
+<div id="sankey-main"></div>
+<div id="yr-note"></div>
+<p class="smalltext"><u>NOTES:</u> <span class="ital"> "yoy" means year over year. Discretionary state funds only. Federal funds, the transportation fund, federal mineral leasing, dedicated credits, and other sources are not shown. This chart is simplified; minor cross-flows between funds have been grouped with "other" categories for clarity. Totals may not sum due to rounding. Estimated growth in revenue comes from the state budget and general economic projections.</span> </p><p></p><h6>My plan does not include any tax increases.</h6>
+</div>
+<div class="card">
+<h2>The savings account: one-time investments</h2>
+<p class="lede">Utah holds <b>$1.6 billion</b> in reserves across five accounts. We keep about 25% banked as an emergency floor. The rest, combined with $125M from a cancelled prison expansion, $1.7B freed by cancelling the I-15 lane expansion, and $130M in agency efficiency savings, gets deployed once into lasting assets: the Great Salt Lake, K-12 School Upgrades, my Small Developer Program, and Public Transit.</p>
+<div id="sankey-onetime"></div>
+<p class="smalltext"><u>LEGAL HURDLES:</u> <span class="ital">Deploying 75% of all reserves toward the Great Salt Lake and housing faces serious constitutional constraints. The General Fund Reserve, Medicaid Reserve, and Disaster Recovery Fund ($509M combined) can be redirected with a Legislative supermajority. But the Income Tax Fund Budget Reserve ($904M) and the Public Education Stabilization Account ($441M) are constitutionally dedicated to education, and that's a good thing. Spending them on environmental or housing programs would require passing a statewide constitutional amendment, which would need voter approval. Maybe it's best those funds stay dedicated to education, but we should try our best to balance all the many crises we are facing. One alternative pathway is issuing revenue bonds backed by future growth to finance the Great Salt Lake investment, bypassing the constitutional restriction entirely. The K-12 one-time investment (infrastructure, technology, deferred maintenance) is a necessary and clean use of the constitutionally protected education reserves, no amendment needed.</span></p>
+</div>
+<div class="disclaimer">
+<strong>Sources:</strong> <a href="https://le.utah.gov/lfa/publications.html" target="_blank">LFA "Budget of the State of Utah, FY 2026 and FY 2027"</a> (May 2026). Revenue from Table 7 (FY2026 Revised, FY2027 Appropriated). Spending from Tables 4, 5, and 6. Income Tax Fund net excludes the Uniform School Fund transfer ($5,237M in 2026). Dedicated credits from Table 2. Free school meals: <a href="https://schools.utah.gov/cnp/schoolnutritionprograms/nslp" target="_blank">Utah State Board of Education</a> (~$160M/yr). Tax relief estimates: <a href="https://itep.org" target="_blank">ITEP</a> and <a href="https://utahchildren.org" target="_blank">Voices for Utah Children</a>. Plan-year figures are estimates; official numbers would require Legislative fiscal notes. Essentials exemption includes city/county reimbursement.<br/><br/>Found an error? report it to info@davidforutah.com
+  </div>
+</div>
+<div class="tooltip" id="tooltip" style="display:none;"></div>
+<script>
+// ── COLORS - brand palette only: #7e4f14 #59841b #dcd2ab #ffa71b #e8581e, no blue ──
+const C = {
+  // Green family: income tax / education
+  forestDeep: '#2a4808',   // darkest - income tax source, USF fund
+  forestMid:  '#3d6010',   // ITF fund
+  leafGreen:  '#59841b',   // K-12 (brand green)
+  sageLight:  '#80a030',   // USF reserves (lighter, subordinate)
+  fernMid:    '#4e7a18',   // higher education
+  fernLight:  '#6e9228',   // ITF reserves (lighter, subordinate)
+
+  // Saffron/amber family: sales tax / GF
+  saffron:    '#ffa71b',   // sales tax source (brand saffron)
+  amber:      '#cc7e08',   // GF fund (darker saffron)
+  amberLight: '#e89a18',   // GF reserves (warm mid-saffron)
+  brownMid:   '#7e4f14',   // other GF revenue (brand monk's robe)
+
+  // Warm accent: no blue - all from Puffin's Bill / Monk's Robe family
+  burnt:      '#c04412',   // health & social services - rich burnt orange, warm & distinct
+  olive:      '#6a7020',   // transportation - earthy green-brown
+  terracotta: '#7e4f14',   // courts & public safety - monk's robe
+  khaki:      '#8a6830',   // econ dev & admin
+
+  // Plan-year new spending - vivid saturated green family
+  planGreen1: '#59841b',   // k12add additional funding
+  planGreen2: '#59841b',   // free school meals
+  planGreen3: '#59841b',   // eliminate potholes
+  planGreen4: '#59841b',   // free transit
+  planGreen5: '#59841b',   // no tax on essentials
+  planGreen6: '#59841b',   // refundable EITC & CTC
+  // Transit
+  transitPurple: '#7c3aed',
+
+  // Savings/cuts sources
+  savingsRed: '#c0181a',
+
+  // kept for any non-plan references
+  planAmber:  '#ffa71b',
+  planOrange: '#e8581e',
+  planBrown:  '#a05818',
+  planOlive:  '#5a7818',
+
+  // One-time investment chart
+  gslBlue:    '#1565c0',   // Great Salt Lake - water blue
+
+  // Utility
+  tan:        '#c4b88a',
+  brownDark:  '#4a2e07',
+};
+
+// ── TOOLTIP ──
+const tip = document.getElementById('tooltip');
+function showTip(ev, html) {
+  tip.innerHTML = html;
+  tip.style.display = 'block';
+  if (window.matchMedia('(pointer:coarse)').matches) {
+    tip.style.position = 'fixed';
+    tip.style.left = '50%';
+    tip.style.transform = 'translateX(-50%)';
+    tip.style.maxWidth = '88vw';
+    const tipH = tip.offsetHeight || 120;
+    const vy = ev.clientY;
+    tip.style.top = (vy + tipH + 20 > window.innerHeight ? Math.max(8, vy - tipH - 12) : vy + 14) + 'px';
+  } else {
+    tip.style.position = 'absolute';
+    tip.style.transform = '';
+    tip.style.maxWidth = '250px';
+    let x = ev.pageX + 14, y = ev.pageY + 14;
+    if (x + 265 > window.scrollX + window.innerWidth) x = ev.pageX - 265;
+    tip.style.left = x + 'px';
+    tip.style.top  = y + 'px';
+  }
+}
+function hideTip() { tip.style.display = 'none'; }
+
+// BUDGET_DATA, ONETIME_FLOWS, SPENDING_ORDER, FLOW_ORDER all live
+// in the CENTRAL EDIT SECTION at the top of the file.
+
+// ── FORMATTING ──
+// Dollar display with B/M suffix - no "thousand millions"
+function fmtD(v) {
+  if (v < 0) return '-' + fmtD(-v);
+  if (v >= 1000) {
+    const b = v / 1000;
+    return '$' + (b % 1 === 0 ? b.toFixed(0) : b.toFixed(1)) + 'B';
+  }
+  return '$' + Math.round(v) + 'M';
+}
+function pctChange(cur, prev){
+  if(prev == null || prev === 0) return null;
+  return ((cur-prev)/prev)*100;
+}
+
+// ── YEAR DATA ──
+function yearData(yr) {
+  const d    = BUDGET_DATA[yr];
+  const prev = BUDGET_DATA[yr - 1] || null;
+
+  // Sum all fund flows into a spending node
+  const T = {};
+  const P = {};
+  const KEYS = ['pubed','k12add','meals','xfr_edu','higher','transp','transadd','pothole','soc','crim','econ_admin','xfr_gf','ess','cred','transit'];
+  for (const k of KEYS) {
+    T[k] = (d[`usf_to_${k}`]||0) + (d[`itf_to_${k}`]||0) + (d[`gf_to_${k}`]||0);
+    P[k] = prev ? ((prev[`usf_to_${k}`]||0) + (prev[`itf_to_${k}`]||0) + (prev[`gf_to_${k}`]||0)) : null;
+  }
+
+  // Fund totals
+  const usf = d.it_to_usf + d.st_to_usf + d.othgf_to_usf;
+  const itf = d.it_to_itf + d.st_to_itf + d.othgf_to_itf;
+  const gf  = d.it_to_gf  + d.st_to_gf  + d.othgf_to_gf;
+  const p_usf = prev ? prev.it_to_usf + prev.st_to_usf + prev.othgf_to_usf : null;
+  const p_itf = prev ? prev.it_to_itf + prev.st_to_itf + prev.othgf_to_itf : null;
+  const p_gf  = prev ? prev.it_to_gf  + prev.st_to_gf  + prev.othgf_to_gf  : null;
+
+  const pct = (cur, p) => (p != null && p > 0) ? ((cur - p) / p * 100) : null;
+
+  const base2026data = BUDGET_DATA[2026];
+  const runPct = k => {
+    if (yr <= 2026) return null;
+    const b = (base2026data[`usf_to_${k}`]||0) + (base2026data[`itf_to_${k}`]||0) + (base2026data[`gf_to_${k}`]||0);
+    return b > 0 ? (T[k] - b) / b * 100 : null;
+  };
+
+  // ── NODES ──
+  const nodes = [
+    // Col 0 - sources
+    { id:'inc_src',   name:'Income tax',       color:C.forestDeep, layer:0, sortOrder:0,
+      pct: pct(d.income_tax, prev?.income_tax),
+      tip:`${fmtD(d.income_tax)} Despite the Legislature's best efforts, Utah's Constitution requires income tax to fund education and programs for those with disabilities. It gets split into the Uniform School Fund (${fmtD(usf)} mostly for K-12) and the Income Tax Fund (${fmtD(itf)} mostly for higher ed).` },
+    { id:'sales_src', name:'Sales & Use Tax',  color:C.saffron,    layer:0, sortOrder:1,
+      pct: pct(d.sales_tax, prev?.sales_tax),
+      tip:`${fmtD(d.sales_tax)} Sales tax (roughly 7.5% on most purchases) is collected by a seller at the point of purchase, while use tax is a complementary tax some pay directly to the state when sales tax wasn't originally collected.` },
+    { id:'othgf_src', name:'Other Revenue', color:C.brownMid,   layer:0, sortOrder:2,
+      pct: pct(d.other_gf, prev?.other_gf),
+      tip:`${fmtD(d.other_gf)} Various other revenues include Liquor profits (~$100M), insurance premiums (~$250M), severance taxes (~$40M), and investment income.` },
+
+    // Col 1 - fund pools
+    { id:'usf', name:'Uniform School Fund', color:C.forestDeep, layer:1, sortOrder:0,
+      pct: pct(usf, p_usf),
+      tip:`${fmtD(usf)}. Income tax is split into the Uniform School Fund, which mostly flows to K-12 schools, and the Income Tax Fund, which mostly flows to Higher Education and disability programs.` },
+    { id:'itf', name:'Income Tax Fund',     color:C.forestMid,  layer:1, sortOrder:1,
+      pct: pct(itf, p_itf),
+      tip:`${fmtD(itf)}. Income tax is split into the Uniform School Fund, which mostly flows to K-12 schools, and the Income Tax Fund, which mostly flows to Higher Education and disability programs. Some of this fund also goes to transportation and infrastructure and various other programs.` },
+    { id:'gf',  name:'General Fund',        color:C.amber,      layer:1, sortOrder:2,
+      pct: pct(gf, p_gf),
+      tip:`${fmtD(gf)}. The General Fund goes to courts, regulatory agencies, social services, Utah's portion of Medicaid, roads, and everything not constitutionally restricted to education.` },
+
+    // Col 2 - spending
+    { id:'pubed', name:'K-12 Schools', color:C.leafGreen, layer:2, sortOrder:0,
+      suppressLabel: T.k12add > 0,
+      runningPct: null,
+      pct: pct(T.pubed, P.pubed),
+      tip: yr===2026 ? `${fmtD(T.pubed)} for K-12 schools in 2026. Even though $5B sounds like a lot, Utah ranks last in the nation in per-student spending. With the Legislature's 6 years of income tax cuts, the burden of education is being shifted more to property taxes, and local governments and school boards are having to cut programs and services to make ends meet. Without more funding, we can't hire enough teachers or provide students with the resources they deserve.`
+                     : `${fmtD(T.pubed)} 2026 baseline, my plan adds ${fmtD(T.k12add)} on top. This money comes from increased income tax revenue over time, reducing our contributions to reserves, defunding voucher programs, and scrutinizing executive appropriations and other spending.` },
+    { id:'xfr_edu', name:'Other', color:C.fernLight, layer:2, sortOrder:0.7,
+      runningPct: runPct('xfr_edu'),
+      pct: pct(T.xfr_edu, P.xfr_edu),
+      tip:`${fmtD(T.xfr_edu)} for various programs such as disability services (good), vouchers (bad), and the rainy-day education fund. This category is a focus of my scrutiny due to economic development transfers, voucher programs, and executive appropriations that need auditing for waste, corporate welfare, and unfairly benefiting the wealthy.` },
+    { id:'higher', name:'Higher Education', color:C.fernMid, layer:2, sortOrder:1.2,
+      runningPct: runPct('higher'),
+      pct: pct(T.higher, P.higher),
+      tip:`${fmtD(T.higher)} for higher education, which makes up about 75% of college budgets. Colleges collect the rest in tuition.` },
+    { id:'transp', name:'Transportation', color:C.olive, layer:2, sortOrder:2,
+      suppressLabel: T.transadd > 0,
+      mergedLabelData: T.transadd > 0 ? (() => {
+        const transpBase2026 = (base2026data.usf_to_transp||0) + (base2026data.itf_to_transp||0) + (base2026data.gf_to_transp||0);
+        return {
+          title:'Transportation', total: T.transp + T.transadd,
+          baselineChange: P.transp !== null ? T.transp - P.transp : null,
+          planAdd: T.transadd,
+          totalChange: P.transp !== null ? (T.transp + T.transadd) - (P.transp + (P.transadd||0)) : null,
+          priorTotal: P.transp !== null ? P.transp + (P.transadd||0) : null,
+          runningTotal: (T.transp + T.transadd) - transpBase2026,
+          base2026Val: transpBase2026,
+        };
+      })() : null,
+      runningPct: runPct('transp'),
+      pct: pct(T.transp, P.transp),
+      tip:`${fmtD(T.transp)} for roads, UTA, and other transportation needs. Gas tax and federal highway funds add much more on top.` },
+    { id:'soc', name:'Health & Social Services', color:C.burnt, layer:2, sortOrder:3,
+      runningPct: runPct('soc'),
+      pct: pct(T.soc, P.soc),
+      tip:`${fmtD(T.soc)} for public health programs, healthcare, and other social services. Federal Medicaid match (2 to 1) and other revenue sources add another ~$7.5B on top.` },
+    { id:'crim', name:'Courts & public safety', color:C.terracotta, layer:2, sortOrder:5,
+      runningPct: runPct('crim'),
+      pct: pct(T.crim, P.crim),
+      tip:`${fmtD(T.crim)}. for courts, corrections, and public safety.` },
+    { id:'econ_admin', name:'Other', color:C.khaki, layer:2, sortOrder:6,
+      runningPct: runPct('econ_admin'),
+      pct: pct(T.econ_admin, P.econ_admin),
+      tip:`${fmtD(T.econ_admin)} for economic development, general government, the executive branch, and natural resources. This category is a focus of my scrutiny due to bloated state agencies, MIDA and corporate subsidies, and governor's office spending that need auditing for waste, corporate welfare, and spending that unfairly benefits the wealthy.` },
+  ];
+  if (T.xfr_gf > 0) nodes.push({ id:'xfr_gf', name:'Other', color:C.amberLight, layer:2, sortOrder:7,
+      pct: pct(T.xfr_gf, P.xfr_gf),
+      tip:`${fmtD(T.xfr_gf)} from the General Fund to restricted accounts and the GF rainy day reserve.` });
+
+  if (T.k12add > 0) {
+    const k12base2026 = (base2026data.usf_to_pubed||0) + (base2026data.itf_to_pubed||0) + (base2026data.gf_to_pubed||0);
+    const k12RunPct = k12base2026 > 0 ? (T.pubed + T.k12add - k12base2026) / k12base2026 * 100 : null;
+    nodes.push({ id:'k12add', name:'Additional Funding', color:C.planGreen1, layer:2, sortOrder:0.1,
+      mergedLabelData: (() => ({
+        title:'K-12 Schools', total: T.pubed + T.k12add,
+        baselineChange: P.pubed !== null ? T.pubed - P.pubed : null,
+        planAdd: T.k12add,
+        totalChange: P.pubed !== null ? (T.pubed + T.k12add) - (P.pubed + (P.k12add||0)) : null,
+        priorTotal: P.pubed !== null ? P.pubed + (P.k12add||0) : null,
+        runningTotal: (T.pubed + T.k12add) - k12base2026,
+        base2026Val: k12base2026,
+      }))(),
+      runningPct: k12RunPct, pct:pct(T.k12add, P.k12add), tip:`${fmtD(T.k12add)}. Additional K-12 per-student funding above the 2026 baseline. This money comes from increased income tax revenue over time, reducing our contributions to reserves, defunding voucher programs, and scrutinizing executive appropriations and other spending.` });
+  }
+  if (T.meals > 0)    nodes.push({ id:'meals',     name:'Free School Meals',     color:C.planGreen2,  layer:2, sortOrder:0.05, nodeShift:0,                     pct:pct(T.meals,    P.meals),    tip:`${fmtD(T.meals)}. Breakfast and lunch available for every K-12 student for free. This is one of the cheapest good things that government can do. Universal school meal programs have been shown to improve child nutrition, reduce administrative costs, reduce grocery costs, improve test scores, and reduce stigma and bullying of poorer kids. Phases in and then grows with inflation.` });
+  if (T.transadd > 0) nodes.push({ id:'transadd',  name:'Transpo increase',      color:C.planOlive,  layer:2, sortOrder:2.1, suppressLabel:true, pct:pct(T.transadd, P.transadd), tip:`${fmtD(T.transadd)}. Additional transportation investment above the baseline.` });
+  if (T.pothole > 0) nodes.push({ id:'pothole',   name:'Eliminate Potholes',   color:C.planGreen3,  layer:2, sortOrder:2.2, gapBefore:25, nodeShift:30,                     pct:pct(T.pothole,  P.pothole),  tip:`${fmtD(T.pothole)}. A large influx of money to eliminate the backlog of potholes in need of patching plus continual funding to make sure potholes get fixed quickly.` });
+  if (T.ess > 0)      nodes.push({ id:'ess',       name:'No tax on essentials',  color:C.planGreen5, layer:2, sortOrder:3.5, gapBefore:25,                     pct:pct(T.ess,      P.ess),      tip:`${fmtD(T.ess)}. Food, hygiene, medicine, and diapers all tax-free. Local governments are reimbursed for the lost revenue. Phases in and then grows with inflation.` });
+  if (T.cred > 0)     nodes.push({ id:'cred',      name:'Refundable EITC & CTC', color:C.planGreen6, layer:2, sortOrder:3.6, gapBefore:25,                     pct:pct(T.cred,     P.cred),     tip:`${fmtD(T.cred)}. Earned Income Tax Credit and Child Tax Credit become refundable, meaning they don't just reduce tax liability, but send money directly to working families. Phases in and then grows with inflation.` });
+  if (T.transit > 0)  nodes.push({ id:'transit',   name:'Free transit',          color:C.planGreen4, layer:2, sortOrder:2.3, gapBefore:25,                     pct:pct(T.transit,  P.transit),  tip:`${fmtD(T.transit)}. Every UTA bus, TRAX, and FrontRunner ride is free. Fare free transit has been shown to increase ridership, reduce administrative costs, improve accessibility, and boost local economic activity. Phases in and then grows with inflation. Additional busses and trains included as a result of increased ridership. By 2030, the FrontRunner's second track will be complete and we'll have fully phased in fare-free transit.` });
+
+  // ── LINKS ──
+  const links = [];
+  const addLink = (src, tgt, val, tip) => { if (val > 0) links.push({ source:src, target:tgt, value:val, tip }); };
+
+  // Revenue → Funds
+  addLink('inc_src',   'usf', d.it_to_usf,    `Income tax: ${fmtD(d.it_to_usf)} to the Uniform School Fund (constitutional mandate for K-12).`);
+  addLink('inc_src',   'itf', d.it_to_itf,    `Income tax: ${fmtD(d.it_to_itf)} to the Income Tax Fund (higher ed, transport, reserves).`);
+  addLink('inc_src',   'gf',  d.it_to_gf,     null);
+  addLink('sales_src', 'usf', d.st_to_usf,    null);
+  addLink('sales_src', 'itf', d.st_to_itf,    null);
+  addLink('sales_src', 'gf',  d.st_to_gf,     null);
+  addLink('othgf_src', 'usf', d.othgf_to_usf, null);
+  addLink('othgf_src', 'itf', d.othgf_to_itf, null);
+  addLink('othgf_src', 'gf',  d.othgf_to_gf,  null);
+
+  // Funds → Spending
+  for (const [fund, pfx] of [['usf','usf_to_'],['itf','itf_to_'],['gf','gf_to_']]) {
+    for (const k of KEYS) {
+      addLink(fund, k, d[pfx + k] || 0, null);
+    }
+  }
+
+  // Unallocated funds - appear when spending doesn't add up to revenue
+  const it_unalloc  = d.income_tax - (d.it_to_usf||0) - (d.it_to_itf||0);
+  const usf_spent   = KEYS.reduce((s, k) => s + (d[`usf_to_${k}`]||0), 0);
+  const usf_unalloc = (d.it_to_usf||0) - usf_spent;
+  const itf_spent   = KEYS.reduce((s, k) => s + (d[`itf_to_${k}`]||0), 0);
+  const itf_unalloc = (d.it_to_itf||0) - itf_spent;
+  const gf_rev      = (d.st_to_gf||0) + (d.othgf_to_gf||0);
+  const gf_spent    = KEYS.reduce((s, k) => s + (d[`gf_to_${k}`]||0), 0);
+  const gf_unalloc  = gf_rev - gf_spent;
+
+  if (it_unalloc !== 0) {
+    nodes.push({ id:'unalloc_it', layer:1, sortOrder:3,
+      name: it_unalloc > 0 ? 'Unallocated' : 'Over budget',
+      color: it_unalloc > 0 ? '#a0a888' : '#c0392b',
+      unallocAmt: it_unalloc,
+      tip: it_unalloc > 0
+        ? `${fmtD(it_unalloc)} in income tax not yet assigned to any fund. Add this to it_to_usf or it_to_itf to balance.`
+        : `Income tax overspent by ${fmtD(-it_unalloc)}. Reduce it_to_usf/it_to_itf to balance.`
+    });
+    addLink('inc_src', 'unalloc_it', Math.max(20, Math.abs(it_unalloc)), null);
+  }
+  if (usf_unalloc !== 0) {
+    nodes.push({ id:'unalloc_usf', layer:2, sortOrder:9.5,
+      name: usf_unalloc > 0 ? 'USF unallocated' : 'USF over budget',
+      color: usf_unalloc > 0 ? '#a0a888' : '#c0392b',
+      unallocAmt: usf_unalloc,
+      tip: usf_unalloc > 0
+        ? `${fmtD(usf_unalloc)} in USF not yet assigned to spending. Add to a usf_to_* line to balance.`
+        : `USF overspent by ${fmtD(-usf_unalloc)}. Reduce usf_to_* spending to balance.`
+    });
+    addLink('usf', 'unalloc_usf', Math.max(20, Math.abs(usf_unalloc)), null);
+  }
+  if (itf_unalloc !== 0) {
+    nodes.push({ id:'unalloc_itf', layer:2, sortOrder:9.6,
+      name: itf_unalloc > 0 ? 'ITF unallocated' : 'ITF over budget',
+      color: itf_unalloc > 0 ? '#a0a888' : '#c0392b',
+      unallocAmt: itf_unalloc,
+      tip: itf_unalloc > 0
+        ? `${fmtD(itf_unalloc)} in ITF not yet assigned to spending. Add to an itf_to_* line to balance.`
+        : `ITF overspent by ${fmtD(-itf_unalloc)}. Reduce itf_to_* spending to balance.`
+    });
+    addLink('itf', 'unalloc_itf', Math.max(20, Math.abs(itf_unalloc)), null);
+  }
+  if (gf_unalloc !== 0) {
+    nodes.push({ id:'unalloc_gf', layer:2, sortOrder:9,
+      name: gf_unalloc > 0 ? 'Unallocated GF' : 'GF over budget',
+      color: gf_unalloc > 0 ? '#b8a870' : '#c0392b',
+      unallocAmt: gf_unalloc,
+      tip: gf_unalloc > 0
+        ? `${fmtD(gf_unalloc)} in General Fund not yet assigned. Add to a gf_to_* line to balance.`
+        : `General Fund overspent by ${fmtD(-gf_unalloc)}. Reduce gf_to_* spending to balance.`
+    });
+    addLink('gf', 'unalloc_gf', Math.max(20, Math.abs(gf_unalloc)), null);
+  }
+
+  const NOTES = {
+    2027: 'Free school meals go live for every K-12 student statewide. Schools get additional funding on top of the $5B baseline. The sales tax exemption on food and essentials starts small. Earned Income Tax Credit and Child Tax Credit also become partially refundable, putting money directly in working families\' pockets. Transportation gets a major boost from the existing 2027 budget and we see the beginning of a serious pothole-elimination push. Every UTA bus and TRAX line goes fare-free. Natural revenue growth from a healthy Utah economy ($570M across all three sources) covers most of the new spending; the remaining $405M comes from redirecting the two "other" buckets, with no cuts to health services, courts, or higher education.<br><br><b>Some ideas for potential cuts to fund my plan:</b><ul style="margin:.4rem 0 0 1.2rem;padding:0;display:flex;flex-direction:column;gap:.6rem"><li><b style="color:var(--green)">Eliminate Utah Fits All ($120M)</b> The program was <a href="https://www.kuer.org/politics-government/2024-02-02/lawmakers-want-to-more-than-triple-the-money-in-the-utah-fits-all-voucher-program" target="_blank">$80M in 2024-25</a> and <a href="https://info.utaheducationfitsall.org/archive/utah-fits-all-40m-appropriation-increase" target="_blank">grows to $120M in FY2027</a> with no enrollment cap. It diverts public dollars to private schools with no accountability, no performance standards, and no requirement to serve students with disabilities. A district court <a href="https://utahnewsdispatch.com/2025/04/23/utah-fits-all-voucher-program-will-continue-until-utah-supreme-court-rules/" target="_blank">ruled it unconstitutional in 2025</a>; the case is now before the Utah Supreme Court.</li><li><b style="color:var(--green)">Eliminate the EDTIF program (Corporate relocation tax credits) </b><a href="https://economics.princeton.edu/working-papers/evaluating-state-and-local-business-tax-incentives/" target="_blank">Princeton economists find</a> that firm-specific tax incentives show little evidence of broader economic growth at the state and local level. <a href="https://goodjobsfirst.org/states/utah/" target="_blank">Good Jobs First</a> tracks these subsidies nationally and consistently finds the promised jobs rarely materialize at the scale advertised. <u>We should be focused on boosting small business rather than paying for large corporations to move here.</u> EDTIF works as a post-performance tax rebate rather than a direct appropriation, so eliminating it recaptures foregone revenue; the exact General Fund savings would require an LFA fiscal note, but the full program value has been estimated at $60M+ annually.</li><li><b style="color:var(--green)">Eliminate MIDA</b> The Military Installation Development Authority  <a href="https://townlift.com/2026/05/as-mida-draws-scrutiny-over-utah-ai-project-park-city-residents-have-long-known-its-role-in-deer-valley-expansion/" target="_blank">redirects 75% of new property tax revenue</a> away from local schools and county services for up to 40 years. Like EDTIF, ending it recaptures foregone revenue rather than cutting a spending line. The authority is <a href="https://utahnewsdispatch.com/2026/06/01/new-website-sheds-light-on-mida-amid-data-center-controversy-heres-what-it-shows/" target="_blank">audited by a private firm it selects and pays itself</a>, with no oversight from the State Auditor, and has faced <a href="https://www.sltrib.com/news/2026/06/04/lawsuit-mida-box-elder-leaders/" target="_blank">recent legal action</a> over its role in the Box Elder data center deal. We cannot allow an unelected shadow government to rule over our local communities.</li><li><b style="color:var(--green)">Pause new contributions to the rainy day fund ($120M)</b> Utah <a href="https://www.facebook.com/govcox/posts/utahs-rainy-day-savings-15b-at-the-end-of-fy25since-2021-weve-paid-down-66-of-st/1350448023105981/" target="_blank">held $1.5B in reserves at the end of FY2025</a>, well above what is needed. I believe with the Great Salt Lake and Housing crises, now is the time to use those funds.</li><li><b style="color:var(--green)">Executive branch administrative consolidation ($37M)</b> Merge duplicate IT systems, communications offices, and policy shops across GOED, the Governor\'s Office, and the Lieutenant Governor\'s Office.</li></ul><p class="smalltext"><u>NOTE ON TAX EXPENDITURES:</u> <span class="ital">EDTIF and MIDA are structured as tax diversions rather than direct appropriations, which means they never appear in the budget as a spending line; they just quietly reduce how much revenue reaches the General Fund. One way to treat them like spending cuts is to require that any tax credit or TIF diversion above a threshold be appropriated annually by the Legislature, the same as any other expenditure. This is called <a href="https://taxpolicycenter.org/briefing-book/what-tax-expenditure-budget" target="_blank">tax expenditure budgeting</a>, and several states already do it. Under that framework, eliminating EDTIF and MIDA would show up exactly like a spending reduction, visible, debatable, and subject to the same scrutiny as every other line in the budget.</span></p>',
+    2028: 'The essentials exemption and <a href="https://utahchildren.org/tax-policy-basics/tax-credit-refundability" target="_blank">refundable tax credits</a> each bump up as they continue to be phased in; this is where everyday families feel the biggest difference. Grocery bills go down, baby supplies are untaxed, and the state sends you tax refund checks instead of just reducing your tax bill. Schools reach +$500M above baseline. The pothole blitz eases from $80M to $30M as the backlog clears and we shift to ongoing maintenance. Higher education\'s General Fund contribution drops from $150M to $71M, not because we\'re cutting college funding, but because the Income Tax Fund\'s natural growth ($1,757M, up from $1,362M in 2026) more than covers it. Free transit continues to grow as <a href="https://wfrc.org/studies/zero-fare-transit/" target="_blank">ridership responds to zero fares</a>; regional studies project a 24-36% ridership increase from fare elimination and measurable impact on I-15 congestion.',
+    2029: 'The General Fund stops going into higher education entirely. This isn\'t a cut to college funding; the Income Tax Fund now carries $1,875M for higher ed, $513M more than the combined 2026 total. That freed-up General Fund money goes toward growth in our services. Schools reach +$700M above baseline. The essentials exemption and tax credits each grow to $250M, covering a broader range of goods and reaching more families. Pothole maintenance holds steady at $32M; roads are in good shape by now.',
+    2030: 'Schools hit +$905M above the 2026 baseline; at this level, <a href="https://www.utahfoundation.org/2025/04/significant-statistics-utah-last-in-education-spending-per-student-however/" target="_blank">Utah is no longer last in the nation in per-student spending</a>. Free transit ridership has grown enough to require additional service hours and vehicles, and this is the year <a href="https://frontrunner2x.utah.gov/faqs.html" target="_blank">FrontRunner\'s second track</a> is expected to come online. Social services grow another $106M to $1,817M to keep pace with Medicaid and housing demand; courts and public safety get modest increases too. Transportation holds steady at $480M. Revenue continues to grow naturally, with income tax alone at $9.1B, up $1.3B from 2026, which is what makes sustained investment possible without borrowing or tax increases.',
+    2031: 'Schools reach +$1.19B above baseline, a level that materially changes what Utah districts can offer: smaller class sizes, competitive teacher pay, maintenance of schools, updated materials, and restored programs that were cut during the lean years. The essentials exemption and refundable credits</a> each grow modestly with inflation. Other spending is back to $855M, still $39M below 2026 in real terms, reflecting the ongoing audit of corporate subsidies and wasteful programs. Revenue growth continues to outpace spending growth.',
+    2032: 'Fully phased in. K-12 schools receive $6.4B total annually, $1.4B above the 2026 baseline, enough to lift Utah out of last place in per-student funding. Higher education is at $2.05B through the Income Tax Fund, $264M above 2026 with no General Fund contribution needed. Free school meals, fare-free transit, the essentials exemption, and refundable tax credits together deliver over half a billion dollars in benefit to Utah families and communities. Total plan cost in 2032: $2.2B per year, fully covered by six years of natural revenue growth and smarter spending priorities. No tax rate was ever increased.',
+  };
+
+  return { nodes, links, notes: NOTES[yr]||'', label: yr===2026 ? 'The actual budget for 2026' : `David's plan, year ${yr-2026}${yr===2032?' (fully phased in)':''}` };
+}
+
+// ── SANKEY BUILDER ──
+// Diagram columns packed into left ~55% of viewBox; right ~45% is label space.
+// All labels sit to the RIGHT of their bar (text-anchor: start, x = bar.right + pad).
+const VW = 1000;  // viewBox width
+function buildSankey(nodes, links, H) {
+  const cw = document.getElementById('sankey-main').clientWidth || window.innerWidth;
+  const leftPad = Math.round(Math.max(2, Math.min(20, cw * 0.018)));
+  const rightBound = Math.round(Math.max(540, Math.min(850, 940 - Math.max(0, 580 - cw) * 1.25)));
+  const s = d3.sankey()
+    .nodeId(d => d.id)
+    .nodeWidth(16)
+    .nodePadding(Math.round(Math.max(24, Math.min(36, cw * 0.04))))
+    .nodeAlign(d => d.layer || 0)
+    .nodeSort((a,b)=>{
+      const ai = SPENDING_ORDER.indexOf(a.id), bi = SPENDING_ORDER.indexOf(b.id);
+      if(ai >= 0 && bi >= 0) return ai - bi;
+      if(ai >= 0) return -1;
+      if(bi >= 0) return 1;
+      return (a.sortOrder || 0) - (b.sortOrder || 0);
+    })
+    .linkSort((a,b) => {
+      const sa = a.source && a.source.id, sb = b.source && b.source.id;
+      if (sa === sb && SOURCE_ORDER[sa]) {
+        const ord = SOURCE_ORDER[sa];
+        const ta = a.target && a.target.id, tb = b.target && b.target.id;
+        return (ord.indexOf(ta) < 0 ? 999 : ord.indexOf(ta)) - (ord.indexOf(tb) < 0 ? 999 : ord.indexOf(tb));
+      }
+      return flowRank(a.target && a.target.id) - flowRank(b.target && b.target.id);
+    })
+    .extent([[leftPad, 4], [rightBound, H*0.90]]);
+  return s({ nodes: nodes.map(d => Object.assign({}, d)), links: links.map(d => Object.assign({}, d)) });
+}
+// Links stacking order: position in FLOW_ORDER (unlisted targets keep natural order)
+function flowRank(id) {
+  const i = FLOW_ORDER.indexOf(id);
+  return i < 0 ? 999 : i;
+}
+
+// Post-layout: close the padding gap between two adjacent nodes, leaving an optional small gap (px)
+function glueNodes(graph, topId, botId, gap = 0) {
+  const top = graph.nodes.find(n => n.id === topId);
+  const bot = graph.nodes.find(n => n.id === botId);
+  if (!top || !bot || bot.x0 !== top.x0 || bot.y0 <= top.y1) return;
+  const shift = bot.y0 - top.y1 - gap;
+  if (shift <= 0) return;
+  bot.y0 -= shift;
+  bot.y1 -= shift;
+  bot.targetLinks.forEach(l => l.y1 -= shift);
+  bot.sourceLinks.forEach(l => l.y0 -= shift);
+}
+
+let _baseLayout = null;
+
+// Fund shift config - px offset applied to source/fund node centers (positive = down)
+const FS_DESKTOP_2026 = 80;
+const FS_DESKTOP_PLAN = 80;
+const FS_MOBILE_2026  = 150;
+const FS_MOBILE_PLAN  = 150;
+
+// Spending nodes top offset - added to the natural top position (negative = higher)
+const SS_DESKTOP_2026 = 80;
+const SS_DESKTOP_PLAN = -80;
+const SS_MOBILE_2026  = -20;
+const SS_MOBILE_PLAN  = -80;
+
+// Chart height config - viewBox height per layout
+const CH_DESKTOP_2026 = 532;
+const CH_DESKTOP_PLAN = 532;
+const CH_MOBILE_2026  = 600;   // mobile uses the responsive formula below this value
+const CH_MOBILE_PLAN  = 600;
+
+// Shift source and fund nodes down while leaving spending nodes in place
+function shiftSourceFundNodes(graph, fundShift) {
+  for (const n of graph.nodes) {
+    if (n.layer !== 0 && n.layer !== 1) continue;
+    n.y0 += fundShift;
+    n.y1 += fundShift;
+    for (const l of n.sourceLinks) l.y0 += fundShift;
+    for (const l of n.targetLinks) l.y1 += fundShift;
+  }
+}
+
+function getBaseLayout(H, isPlan = false) {
+  const _cw = (mainEl && mainEl.clientWidth) || window.innerWidth;
+  const isMob = _cw <= 640;
+  if (_baseLayout && _baseLayout.H === H && _baseLayout.vw === _cw && _baseLayout.isPlan === isPlan) return _baseLayout;
+  const FUND_SHIFT = isMob
+    ? (isPlan ? FS_MOBILE_PLAN : FS_MOBILE_2026)
+    : (isPlan ? FS_DESKTOP_PLAN : FS_DESKTOP_2026);
+  const data = yearData(2026);
+  const graph = buildSankey(data.nodes, data.links, H);
+  const pos = {};
+  for (const n of graph.nodes) {
+    if (n.layer === 0 || n.layer === 1) {
+      const mobileExtra = isMob
+        ? (n.id === 'sales_src' ? 80 : n.id === 'othgf_src' ? 80 : n.id === 'gf' ? 80 : 0)
+        : 0;
+      const extraShift = (n.id === 'othgf_src' ? -60 : (n.id === 'sales_src' || n.id === 'gf') ? -55 : 0) + mobileExtra;
+      pos[n.id] = { center: (n.y0 + n.y1) / 2 + FUND_SHIFT + extraShift };
+    }
+  }
+  // px-per-dollar scale derived from the 2026 income-tax node
+  const ref = graph.nodes.find(n => n.id === 'inc_src');
+  const scale = ref && ref.value > 0 ? (ref.y1 - ref.y0) / ref.value : 1;
+  // Store 2026 values so future-year growth can be compressed
+  const vals = {}, linkVals = {};
+  for (const n of graph.nodes) vals[n.id] = n.value;
+  for (const l of graph.links) linkVals[`${l.source.id}|${l.target.id}`] = l.value;
+  _baseLayout = { H, vw: _cw, isPlan, pos, scale, vals, linkVals };
+  return _baseLayout;
+}
+
+// Post-layout: pin source/fund nodes to fixed 2026 positions and redistribute link endpoints
+const GROWTH_COMPRESS = 0.45; // fraction of growth from 2026 baseline that is shown
+
+function pinSourceFundNodes(graph, baseLayout) {
+  const { pos: basePos, scale: k, vals: bv, linkVals: blv } = baseLayout;
+  // Compress growth from 2026: new nodes/links (no 2026 base) use full value
+  const cv  = (id, v)  => { const b = bv[id]  ?? v; return b + (v - b) * GROWTH_COMPRESS; };
+  const cvl = (key, v) => { const b = blv[key] ?? v; return b + (v - b) * GROWTH_COMPRESS; };
+
+  // Pass 1 - fix source/fund centers; height uses compressed value
+  for (const n of graph.nodes) {
+    if ((n.layer === 0 || n.layer === 1) && basePos[n.id]) {
+      const h = cv(n.id, n.value) * k;
+      const center = basePos[n.id].center;
+      n.y0 = center - h / 2;
+      n.y1 = center + h / 2;
+    }
+  }
+  // Pass 2 - derive link widths proportionally from compressed source node heights.
+  for (const n of graph.nodes) {
+    if (!n.sourceLinks.length) continue;
+    const totalV = n.sourceLinks.reduce((s, l) => s + l.value, 0);
+    if (!totalV) continue;
+    const nodeH = n.y1 - n.y0;
+    for (const l of n.sourceLinks) {
+      l.width = Math.max(1.5, (l.value / totalV) * nodeH);
+    }
+  }
+  // Pass 3 - set spending node heights to exactly match their incoming flow.
+  for (const n of graph.nodes) {
+    if (n.layer !== 2) continue;
+    const totalW = n.targetLinks.reduce((s, l) => s + l.width, 0);
+    if (!totalW) continue;
+    const mid = (n.y0 + n.y1) / 2;
+    n.y0 = mid - totalW / 2;
+    n.y1 = mid + totalW / 2;
+  }
+}
+
+// Redistribute link endpoints within source/fund nodes to match SPENDING_ORDER.
+// Must be called AFTER all spending-node positions are final.
+function redistributeSourceFundLinks(graph) {
+  for (const n of graph.nodes) {
+    if (n.layer !== 0 && n.layer !== 1) continue;
+    const stackLinks = (links, yKey) => {
+      if (!links.length) return;
+      const peer = yKey === 'y0' ? 'target' : 'source';
+      const sorted = [...links].sort((a, b) => {
+        const ia = SPENDING_ORDER.indexOf(a[peer].id);
+        const ib = SPENDING_ORDER.indexOf(b[peer].id);
+        if (ia >= 0 && ib >= 0) return ia - ib;
+        if (ia >= 0) return -1;
+        if (ib >= 0) return 1;
+        return (a[peer].y0 ?? 0) - (b[peer].y0 ?? 0);
+      });
+      // Widths already sum to nodeH (set proportionally in pinSourceFundNodes)
+      let cur = n.y0;
+      for (const l of sorted) {
+        l[yKey] = cur + l.width / 2;
+        cur += l.width;
+      }
+    };
+    stackLinks(n.sourceLinks, 'y0');
+    stackLinks(n.targetLinks, 'y1');
+  }
+}
+
+// For each spending node, stack its incoming links in source-node top-to-bottom order.
+// Eliminates crossings between flows from different fund nodes to the same destination.
+function redistributeSpendingLinks(graph) {
+  for (const n of graph.nodes) {
+    if (n.layer !== 2 || !n.targetLinks.length) continue;
+    // Node height already equals sum of incoming widths (set in pinSourceFundNodes Pass 3)
+    const sorted = [...n.targetLinks].sort((a, b) => (a.source.y0 ?? 0) - (b.source.y0 ?? 0));
+    let cur = n.y0;
+    for (const l of sorted) {
+      l.y1 = cur + l.width / 2;
+      cur += l.width;
+    }
+  }
+}
+
+function evenSpaceSpendingNodes(graph, H) {
+  const spendNodes = graph.nodes.filter(n => n.layer === 2).sort((a, b) => {
+    const ai = SPENDING_ORDER.indexOf(a.id), bi = SPENDING_ORDER.indexOf(b.id);
+    if (ai >= 0 && bi >= 0) return ai - bi;
+    if (ai >= 0) return -1;
+    if (bi >= 0) return 1;
+    return a.y0 - b.y0;
+  });
+  if (spendNodes.length < 2) return;
+  const firstNode = spendNodes[0];
+  const topOverhang = firstNode && !firstNode.suppressLabel
+    ? Math.max(0, LINE_H / 2 + 9 - (firstNode.y1 - firstNode.y0) / 2)
+    : 0;
+  const isPlanLayout = spendNodes.some(n => PLAN_NODES.has(n.id));
+  const isMobLayout = ((mainEl && mainEl.clientWidth) || window.innerWidth) <= 640;
+  const ssShift = isMobLayout
+    ? (isPlanLayout ? SS_MOBILE_PLAN : SS_MOBILE_2026)
+    : (isPlanLayout ? SS_DESKTOP_PLAN : SS_DESKTOP_2026);
+  const top = Math.max(4, topOverhang + 4) + ssShift, bottom = H * 0.97;
+  const totalH = spendNodes.reduce((s, n) => s + (n.y1 - n.y0), 0);
+  // Per-pair minimum gap so adjacent labels never overlap
+  function labelOverhangBelow(n) {
+    if (n.suppressLabel) return 0;
+    return Math.max(0, LINE_H / 2 + 3 - (n.y1 - n.y0) / 2);
+  }
+  function labelOverhangAbove(n) {
+    if (n.suppressLabel) return 0;
+    return Math.max(0, LINE_H / 2 + 9 - (n.y1 - n.y0) / 2);
+  }
+  const minGaps = spendNodes.slice(0, -1).map((a, i) =>
+    Math.max(6, labelOverhangBelow(a) + labelOverhangAbove(spendNodes[i + 1]) + 1) + (spendNodes[i + 1].gapBefore || 0)
+  );
+  const totalMinGap = minGaps.reduce((s, g) => s + g, 0);
+  const extra = Math.max(0, bottom - top - totalH - totalMinGap);
+  const isMobileLayout = ((mainEl && mainEl.clientWidth) || window.innerWidth) <= 640;
+  const maxExtra = isMobileLayout ? Infinity : isPlanLayout ? 60 : 6;
+  const extraPerGap = Math.min(maxExtra, extra / (spendNodes.length - 1));
+
+  let y = top;
+  for (let i = 0; i < spendNodes.length; i++) {
+    const n = spendNodes[i];
+    const h = n.y1 - n.y0;
+    const dy = y - n.y0;
+    if (dy !== 0) {
+      n.y0 = y; n.y1 = y + h;
+      for (const l of n.targetLinks) l.y1 += dy;
+      for (const l of n.sourceLinks) l.y0 += dy;
+    }
+    if (i < spendNodes.length - 1) y += h + minGaps[i] + extraPerGap;
+  }
+  // Apply per-node shifts (nodeShift moves a single node independently).
+  for (const n of spendNodes) {
+    if (!n.nodeShift) continue;
+    n.y0 += n.nodeShift; n.y1 += n.nodeShift;
+    for (const l of n.targetLinks) l.y1 += n.nodeShift;
+    for (const l of n.sourceLinks) l.y0 += n.nodeShift;
+  }
+  // Clamp: if nodes overflowed past the boundary, shift the whole group up.
+  const lastN = spendNodes[spendNodes.length - 1];
+  const overflow = lastN.y1 - H * 0.97;
+  if (overflow > 0) {
+    for (const n of spendNodes) {
+      n.y0 -= overflow; n.y1 -= overflow;
+      for (const l of n.targetLinks) l.y1 -= overflow;
+      for (const l of n.sourceLinks) l.y0 -= overflow;
+    }
+  }
+}
+
+// ── MATCH-AND-MOVE RENDERER ──
+// Blend a hex color with the page background (#dcd2ab) at `alpha` opacity equivalent.
+function blendBg(hex, alpha) {
+  if (!hex || hex.length < 7) return hex;
+  const bg = [220, 210, 171];
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const mix = i => Math.round(r * alpha + bg[0] * (1-alpha)) === 0 ? 0 : i;
+  const nr = Math.round(r * alpha + bg[0] * (1-alpha));
+  const ng = Math.round(g * alpha + bg[1] * (1-alpha));
+  const nb = Math.round(b * alpha + bg[2] * (1-alpha));
+  return `#${nr.toString(16).padStart(2,'0')}${ng.toString(16).padStart(2,'0')}${nb.toString(16).padStart(2,'0')}`;
+}
+
+const EASE = d3.easeCubicInOut;
+const DUR  = 550;
+const LPAD = 16;  // gap between bar right edge and label
+const PLAN_NODES = new Set(['k12add','meals','pothole','transit','ess','cred']);
+let LINE_H = 11; // baseline-to-baseline spacing between label lines
+
+// Desaturate a hex color to `factor` fraction of its original saturation.
+// factor=0.14 → very washed-out tint; keeps hue for visual identity.
+function desaturate(hex, factor = 0.28) {
+  if (!hex || hex.length < 7) return hex;
+  const rv = parseInt(hex.slice(1,3), 16) / 255;
+  const gv = parseInt(hex.slice(3,5), 16) / 255;
+  const bv = parseInt(hex.slice(5,7), 16) / 255;
+  const mx = Math.max(rv, gv, bv), mn = Math.min(rv, gv, bv);
+  let h = 0, s = 0, l = (mx + mn) / 2;
+  if (mx !== mn) {
+    const dl = mx - mn;
+    s = l > 0.5 ? dl / (2 - mx - mn) : dl / (mx + mn);
+    switch (mx) {
+      case rv: h = ((gv - bv) / dl + (gv < bv ? 6 : 0)) / 6; break;
+      case gv: h = ((bv - rv) / dl + 2) / 6; break;
+      default:  h = ((rv - gv) / dl + 4) / 6; break;
+    }
+  }
+  s *= factor;
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const h2r = (pp, qq, t) => {
+    if (t < 0) t += 1; if (t > 1) t -= 1;
+    if (t < 1/6) return pp + (qq - pp) * 6 * t;
+    if (t < 1/2) return qq;
+    if (t < 2/3) return pp + (qq - pp) * (2/3 - t) * 6;
+    return pp;
+  };
+  const nr = s === 0 ? l : h2r(p, q, h + 1/3);
+  const ng = s === 0 ? l : h2r(p, q, h);
+  const nb = s === 0 ? l : h2r(p, q, h - 1/3);
+  const toH = x => Math.round(x * 255).toString(16).padStart(2, '0');
+  return `#${toH(nr)}${toH(ng)}${toH(nb)}`;
+}
+
+// y helpers - center the 2-line label group on the node's vertical midpoint
+function yLabel(d) {
+  return (d.y1 - d.y0) / 2 - LINE_H / 2;
+}
+function yAmt(d) {
+  return (d.y1 - d.y0) / 2 + LINE_H / 2;
+}
+
+// ── FLUID SANKEY FONT SIZES ──
+// Targets a readable CSS-px size at any viewport width; divides by SVG scale to get SVG units.
+// At vw=1000 this produces exactly the CSS defaults (14px / 12.5px / 10px).
+function applySankeyFontSizes() {
+  const cw = (mainEl && mainEl.clientWidth) || window.innerWidth;
+  const svgScale = cw / VW;
+  const isMobile = cw <= 640;
+  const tLabel  = isMobile ? 9 : 13;
+  const tAmt    = isMobile ?  9 : 11;
+  const tDetail = isMobile ?  9   :  9;
+  const r = document.documentElement;
+  r.style.setProperty('--sl-fs', (tLabel  / svgScale) + 'px');
+  r.style.setProperty('--sa-fs', (tAmt    / svgScale) + 'px');
+  r.style.setProperty('--sd-fs', (tDetail / svgScale) + 'px');
+  LINE_H = Math.round((isMobile ? 12 : 14) / svgScale * 0.79);
+}
+
+// Build tooltip HTML: styled header with amount + pct, then description body.
+function nodeTip(d) {
+  if (!d.tip) return null;
+  // Extract only the leading "$XXX" token for the header - not everything up to the first period
+  const amtMatch = d.tip.match(/^\$[\d,.]+[BMK]?/);
+  const amt  = amtMatch ? amtMatch[0] : '';
+  // Strip the amount (and any following ". " or " ") to get the body
+  const body = amt ? d.tip.slice(amt.length).replace(/^[.\s]+/, '') : d.tip;
+  let header = `<span style="font-size:13px;font-weight:bold">${amt}</span>`;
+  if (d.runningPct != null && d.unallocAmt == null) {
+    const sign = d.runningPct >= 0 ? '+' : '';
+    const clr  = d.runningPct < 0 ? '#c0392b' : '#59841b';
+    header += ` <span style="color:${clr};font-weight:bold">${sign}${d.runningPct.toFixed(1)}% since 2026</span>`;
+  }
+  return amt ? `${header}<br>${body}` : d.tip;
+}
+
+function drawSankey(container, nodes, links, H) {
+  const graph = buildSankey(nodes, links, H);
+  pinSourceFundNodes(graph, getBaseLayout(Math.min(H, 680), curYr > 2026));
+  evenSpaceSpendingNodes(graph, H);
+  // meals and k12add are kept separate (not glued)
+  glueNodes(graph, 'k12add', 'pubed',  0);
+  glueNodes(graph, 'transp', 'transadd');
+  redistributeSourceFundLinks(graph);
+  redistributeSpendingLinks(graph);
+  const pathGen = d3.sankeyLinkHorizontal();
+
+  let svg = d3.select(container).select('svg');
+  if (svg.empty()) {
+    svg = d3.select(container).append('svg');
+    svg.append('g').attr('class','s-links');
+    svg.append('g').attr('class','s-rects');
+    svg.append('g').attr('class','s-labels');
+  }
+  svg.attr('viewBox', `0 0 ${VW} ${H}`);
+
+  // ── Links ──
+  const lSel = svg.select('.s-links').selectAll('path')
+    .data(graph.links, d => d.source.id + '|' + d.target.id);
+
+  const isPlanYear  = curYr > 2026;
+  const nodeColor   = d => PLAN_NODES.has(d.id) ? d.color : (isPlanYear ? desaturate(d.color) : d.color);
+  const labelFill   = d => PLAN_NODES.has(d.id) ? d.color : '#444444';
+  const linkColor   = d => {
+    const base = d.source.color || '#c4b88a';
+    if (PLAN_NODES.has(d.target.id)) return d.target.color;
+    if (isPlanYear) return blendBg(desaturate(base), 0.05);
+    return blendBg(base, 0.10);
+  };
+  const nodeOpacity = d => (isPlanYear && !PLAN_NODES.has(d.id)) ? 0.36 : 1;
+  const linkOpacity = d => 1;
+
+  lSel.enter().append('path')
+      .attr('fill','none')
+      .attr('stroke', linkColor)
+      .attr('stroke-opacity', linkOpacity)
+      .attr('stroke-width', d => Math.max(1.5, d.width))
+      .attr('d', pathGen).style('cursor','help').style('opacity', 0)
+    .transition().duration(DUR).ease(EASE).style('opacity', 1);
+
+  lSel.transition().duration(DUR).ease(EASE)
+      .attr('d', pathGen)
+      .attr('stroke', linkColor)
+      .attr('stroke-opacity', linkOpacity)
+      .attr('stroke-width', d => Math.max(1.5, d.width));
+
+  lSel.exit().transition().duration(DUR * 0.65).ease(EASE).style('opacity', 0).remove();
+
+  // ── Rects (rendered first so labels paint over them) ──
+  const nSel = svg.select('.s-rects').selectAll('g.sn')
+    .data(graph.nodes, d => d.id);
+
+  const enter = nSel.enter().append('g').attr('class','sn')
+    .attr('transform', d => `translate(${d.x0},${d.y0})`)
+    .style('opacity', 0);
+
+  enter.append('rect').attr('class','s-rect').attr('rx', 3)
+    .attr('stroke',         d => PLAN_NODES.has(d.id) ? d.color : (isPlanYear ? desaturate(d.color) : '#ebe5cc'))
+    .attr('stroke-width',   d => PLAN_NODES.has(d.id) ? 2 : 1)
+    .attr('stroke-opacity', d => (isPlanYear && !PLAN_NODES.has(d.id)) ? 0.15 : 1)
+    .attr('fill',           d => nodeColor(d))
+    .attr('fill-opacity',   d => nodeOpacity(d))
+    .attr('width',  d => d.x1 - d.x0)
+    .attr('height', d => Math.max(2, d.y1 - d.y0));
+
+  enter.transition().duration(DUR).ease(EASE).style('opacity', 1);
+
+  svg.select('.s-rects').selectAll('g.sn')
+    .on('mouseenter', (ev,d) => { const h = nodeTip(d); if(h) showTip(ev, h); })
+    .on('mousemove',  (ev,d) => { const h = nodeTip(d); if(h) showTip(ev, h); })
+    .on('mouseleave', hideTip);
+
+  const upd = nSel.transition().duration(DUR).ease(EASE);
+  upd.attr('transform', d => `translate(${d.x0},${d.y0})`).style('opacity', 1);
+  upd.select('rect')
+    .attr('fill',           d => nodeColor(d))
+    .attr('fill-opacity',   d => nodeOpacity(d))
+    .attr('stroke',         d => PLAN_NODES.has(d.id) ? d.color : (isPlanYear ? desaturate(d.color) : '#ebe5cc'))
+    .attr('stroke-width',   d => PLAN_NODES.has(d.id) ? 2 : 1)
+    .attr('stroke-opacity', d => (isPlanYear && !PLAN_NODES.has(d.id)) ? 0.15 : 1)
+    .attr('width',  d => d.x1 - d.x0)
+    .attr('height', d => Math.max(2, d.y1 - d.y0));
+
+  nSel.exit().transition().duration(DUR * 0.65).ease(EASE).style('opacity', 0).remove();
+
+  // ── Labels (separate group, renders above all rects) ──
+  const lbSel = svg.select('.s-labels').selectAll('g.sl')
+    .data(graph.nodes, d => d.id);
+
+  const lbEnter = lbSel.enter().append('g').attr('class','sl')
+    .attr('transform', d => `translate(${d.x0},${d.y0})`)
+    .style('opacity', 0);
+
+  lbEnter.append('text').attr('class','s-label').attr('text-anchor','start')
+    .attr('x', d => (d.x1 - d.x0) + LPAD)
+    .attr('y', d => yLabel(d))
+    .style('fill', d => labelFill(d))
+    .text(d => d.suppressLabel ? '' : d.name);
+
+  lbEnter.append('text').attr('class','s-amt').attr('text-anchor','start')
+    .attr('x', d => (d.x1 - d.x0) + LPAD)
+    .attr('y', d => yAmt(d))
+    .text(d => {
+      if (d.suppressLabel) return '';
+      if (d.unallocAmt != null) return fmtD(d.unallocAmt);
+      const pct = d.pct != null ? ` ${(d.pct>=0?'+':'')}${d.pct.toFixed(1)}% yoy` : '';
+      const suffix = d.id === 'pubed' && d.pct == null ? ' (2026)' : '';
+      return `${fmtD(d.value)}${pct}${suffix}`;
+    });
+
+  lbEnter.transition().duration(DUR).ease(EASE).style('opacity', 1);
+
+  const lbUpd = lbSel.transition().duration(DUR).ease(EASE);
+  lbUpd.attr('transform', d => `translate(${d.x0},${d.y0})`).style('opacity', 1);
+  lbUpd.select('.s-label')
+    .attr('x', d => (d.x1 - d.x0) + LPAD)
+    .attr('y', d => yLabel(d))
+    .style('fill', d => labelFill(d))
+    .text(d => d.suppressLabel ? '' : d.name);
+  lbUpd.select('.s-amt')
+    .attr('x', d => (d.x1 - d.x0) + LPAD)
+    .attr('y', d => yAmt(d))
+    .text(d => {
+      if (d.suppressLabel) return '';
+      if (d.unallocAmt != null) return fmtD(d.unallocAmt);
+      const pct = d.pct != null ? ` ${(d.pct>=0?'+':'')}${d.pct.toFixed(1)}% yoy` : '';
+      const suffix = d.id === 'pubed' && d.pct == null ? ' (2026)' : '';
+      return `${fmtD(d.value)}${pct}${suffix}`;
+    });
+
+  lbSel.exit().transition().duration(DUR * 0.65).ease(EASE).style('opacity', 0).remove();
+
+  svg.select('.s-labels').selectAll('g.sl')
+    .style('cursor', d => d.tip ? 'help' : 'default')
+    .on('mouseenter', (ev,d) => { const h = nodeTip(d); if(h) showTip(ev, h); })
+    .on('mousemove',  (ev,d) => { const h = nodeTip(d); if(h) showTip(ev, h); })
+    .on('mouseleave', hideTip);
+
+  drawMergedLabels(svg, graph);
+}
+
+function drawMergedLabels(svg, graph) {
+  let g = svg.select('.s-merged');
+  if (g.empty()) g = svg.append('g').attr('class','s-merged');
+  g.selectAll('*').remove();
+
+  [['k12add','pubed'], ['transp','transadd']].forEach(([topId, botId]) => {
+    const top = graph.nodes.find(n => n.id === topId);
+    const bot = graph.nodes.find(n => n.id === botId);
+    if (!top || !bot || !top.mergedLabelData) return;
+    const mld = top.mergedLabelData;
+    const x = top.x1 + LPAD;
+    const yMid = (top.y0 + bot.y1) / 2;
+    const fmtPct = v => mld.priorTotal
+      ? `${v >= 0 ? '+' : ''}${(v / mld.priorTotal * 100).toFixed(1)}%`
+      : (v >= 0 ? '+' : '-') + fmtD(Math.abs(v));
+
+    if (topId === 'k12add') {
+      // Simple two-line format matching regular node labels
+      const k12TipHtml = nodeTip(bot);
+      const showK12Tip = k12TipHtml ? ev => showTip(ev, k12TipHtml) : null;
+      g.append('text').attr('class','s-label').attr('text-anchor','start')
+        .attr('x', x).attr('y', yMid - LINE_H / 4).text(mld.title)
+        .style('cursor','help')
+        .on('mouseenter', showK12Tip).on('mousemove', showK12Tip).on('mouseleave', hideTip);
+      g.append('text').attr('class','s-amt').attr('text-anchor','start')
+        .attr('x', x).attr('y', yMid + LINE_H).text(fmtD(bot.value) + ' (2026)')
+        .style('cursor','help')
+        .on('mouseenter', showK12Tip).on('mousemove', showK12Tip).on('mouseleave', hideTip);
+    } else {
+      g.append('text').attr('class','s-label').attr('text-anchor','start')
+        .attr('x', x).attr('y', mld.baselineChange !== null ? yMid - 2*LINE_H : yMid - LINE_H / 2)
+        .text(mld.title);
+      g.append('text').attr('class','s-amt').attr('text-anchor','start')
+        .attr('x', x).attr('y', mld.baselineChange !== null ? yMid - LINE_H : yMid + LINE_H * 0.75)
+        .text(fmtD(mld.total));
+
+      if (mld.baselineChange !== null) {
+        g.append('text').attr('class','s-detail').attr('text-anchor','start')
+          .attr('x', x).attr('y', yMid + LINE_H * 0.5).text(`${fmtPct(mld.baselineChange)} expected`);
+        g.append('text').attr('class','s-detail').attr('text-anchor','start')
+          .attr('x', x).attr('y', yMid + LINE_H * 1.5).text(`${fmtPct(mld.planAdd)} my plan`);
+        g.append('text').attr('class','s-detail').attr('text-anchor','start')
+          .attr('x', x).attr('y', yMid + LINE_H * 2.5).style('font-weight','bold')
+          .text(`${fmtPct(mld.baselineChange + mld.planAdd)} total`);
+        if (mld.runningTotal != null && mld.base2026Val > 0) {
+          const runningPct = (mld.runningTotal / mld.base2026Val * 100).toFixed(1);
+          const sign = mld.runningTotal >= 0 ? '+' : '';
+          g.append('text').attr('class','s-detail').attr('text-anchor','start')
+            .attr('x', x).attr('y', yMid + LINE_H * 3.9).style('fill', mld.runningTotal >= 0 ? '#59841b' : '#c0392b').style('font-weight','bold')
+            .text(`${sign}${runningPct}% since 2026`);
+        }
+      }
+    }
+  });
+}
+
+// ── MAIN SANKEY ──
+const mainEl = document.getElementById('sankey-main');
+function renderMain(yr) {
+  const data = yearData(yr);
+  applySankeyFontSizes();
+  const cw = mainEl.clientWidth;
+  const isPlan = yr > 2026;
+  const isMob = cw <= 640;
+  const H = isMob
+    ? Math.round(isPlan ? CH_MOBILE_PLAN : CH_MOBILE_2026) + Math.round((680 - Math.min(cw, 680)) * 2)
+    : Math.round(isPlan ? CH_DESKTOP_PLAN : CH_DESKTOP_2026);
+  drawSankey(mainEl, data.nodes, data.links, H);
+  const yearNum = yr - 2026;
+  document.getElementById('yr-note').innerHTML = yr > 2026 && data.notes
+    ? `<div class="yr-note-wrap">
+        <div class="yr-note-header">David's Plan &mdash; Year ${yearNum} of 6</div>
+        <div class="yr-note-sub">Items highlighted in green are proposed changes with no tax rate increases.</div>
+        <div class="yr-note-body">${data.notes}</div>
+       </div>`
+    : (data.notes ? `<div class="note"><b>${data.label}:</b> ${data.notes}</div>` : '');
+}
+
+// ── YEAR BUTTONS ──
+const YEARS = [2026, 2027, 2028, 2029, 2030, 2031, 2032];
+let curYr = 2026;
+document.getElementById('yr-bar').innerHTML = YEARS.map(y =>
+  `<button class="yr-btn ${y===2026?'actual':'plan'} ${y===2026?'on':''}" id="yb-${y}" onclick="setYr(${y})">${y}<span class="yr-tag">${y===2026?'actual':'proposed'}</span></button>`
+).join('');
+function setYr(y) {
+  if (y === curYr) return;
+  curYr = y;
+  YEARS.forEach(j => document.getElementById('yb-' + j).classList.toggle('on', j === y));
+  renderMain(y);
+}
+renderMain(2026);
+
+// ── ONE-TIME SANKEY ──
+function renderOnetime() {
+  applySankeyFontSizes();
+  const el = document.getElementById('sankey-onetime');
+  el.innerHTML = '';
+  const cw = el.clientWidth || window.innerWidth;
+  const isMob = cw <= 640;
+  const H = isMob ? 1200 : 500, W = 980;
+  const OT = ONETIME_FLOWS;
+  const otNodes = [
+    // Layer 0 — sources
+    { id:'edu_res', name:'Education Reserves',       color:C.forestDeep, layer:0,
+      tip:`$${OT.edu_res}M: ITF Budget Reserve ($904M) and Public Education Stabilization Account ($441M). Constitutionally dedicated to education; deploying these funds for non-education purposes requires a voter-approved constitutional amendment.` },
+    { id:'gen_res', name:'General & Other Reserves', color:C.amber,      layer:0,
+      tip:`$${OT.gen_res}M: GF Budget Reserve ($334M), Medicaid Budget Stabilization ($107M), and State Disaster Recovery Fund ($68M). These can be redirected with a Legislative supermajority, no amendment required.` },
+    { id:'pris',    name:'Cancelled Prison Expansion', color:C.savingsRed, layer:0,
+      tip:`$${OT.pris_pot}M the Legislature had set aside for new prison cells in Gunnison. Redirected to housing and the lake instead.` },
+    { id:'i15',     name:'Cancel I-15 Lane Expansion', color:C.savingsRed, layer:0,
+      tip:`$${OT.i15_pot}M freed by cancelling the planned I-15 capacity expansion. Adding lanes induces demand and doesn't solve congestion; investing those dollars in transit and housing does.` },
+    { id:'eff',     name:'Agency Efficiency Savings',  color:C.savingsRed, layer:0,
+      tip:`$${OT.eff_pot}M from the 5% budget reduction exercise the Legislature tasked state agencies with during the 2026 session. Fully sweeping non-essential operational line items across departments produces roughly this amount as a one-time offset.` },
+    // Layer 1 — pool
+    { id:'keep', name:'Stay in reserve', color:C.sageLight, layer:1,
+      tip:`$${OT.edu_keep + OT.gen_keep}M kept in reserve as a genuine emergency floor. 25% of each account stays untouched.` },
+    { id:'pot',  name:'Investment Pool', color:C.forestDeep, layer:1,
+      tip:`$${OT.edu_res - OT.edu_keep + (OT.gen_res - OT.gen_keep) + OT.pris_pot + OT.i15_pot + OT.eff_pot}M investment pool: reserves, redirected prison funds, cancelled I-15 expansion, and agency efficiency savings — all deployed once into lasting assets.` },
+    // Layer 2 — destinations
+    { id:'gsl',  name:'Save the Great Salt Lake', color:C.gslBlue,   layer:2,
+      tip:`$${OT.pot_gsl}M for water rights dedicated to the lake, water efficiency upgrades, helping farmers switch to better crops, and canal improvements. This level of investment can buy back enough inflow to meaningfully stabilize the lake level and protect our economy that depends on it.` },
+    { id:'edu_inv', name:'K-12 School Upgrades',   color:C.leafGreen, layer:2,
+      tip:`$${OT.pot_edu}M one-time investment in school infrastructure, technology upgrades, and deferred maintenance. This is the cleanest use of the constitutionally protected education reserves; no amendment needed. Separate from and in addition to the annual per-student funding increases in my plan.` },
+    { id:'debt', name:'Erase School Meal Debt',   color:C.leafGreen,  layer:2,
+      tip:`~$${OT.pot_debt}M wipes out every student cafeteria debt statewide.` },
+    { id:'hous', name:'Solve the Housing Crisis',  color:'#4a4a4a', layer:2,
+      tip:`$${OT.pot_hous}M for housing: revolving loans for small-scale infill projects (duplexes, small apartment buildings, missing-middle) plus emergency shelter capacity and first-time homebuyer down-payment support.` },
+    { id:'trnsinv', name:'Public Transit', color:C.transitPurple, layer:2,
+      tip:`$${OT.pot_transit}M one-time capital investment in buses, stations, park-and-ride expansion, and more FrontRunner rail improvements. This primes the pump for fare-free transit in the annual budget; the dollars freed by cancelling the I-15 lane expansion go here instead of more lanes that would just induce more traffic.` },
+  ];
+  const otLinks = [
+    { source:'edu_res', target:'keep', value:OT.edu_keep,              tip:'25% of education reserves stays banked.' },
+    { source:'edu_res', target:'pot',  value:OT.edu_res - OT.edu_keep, tip:'75% of education reserves enters the investment pool (requires constitutional amendment or bond alternative for non-education uses).' },
+    { source:'gen_res', target:'keep', value:OT.gen_keep,              tip:'25% of general reserves stays banked.' },
+    { source:'gen_res', target:'pot',  value:OT.gen_res - OT.gen_keep, tip:'75% of general reserves enters the investment pool (Legislative supermajority required).' },
+    { source:'pris',    target:'pot',  value:OT.pris_pot,              tip:'Redirected from cancelled Gunnison prison expansion.' },
+    { source:'i15',     target:'pot',  value:OT.i15_pot,               tip:'Freed by cancelling the I-15 lane expansion.' },
+    { source:'eff',     target:'pot',  value:OT.eff_pot,               tip:'Agency efficiency savings from 5% reduction exercise.' },
+    { source:'pot', target:'edu_inv', value:OT.pot_edu     },
+    { source:'pot', target:'debt',    value:OT.pot_debt    },
+    { source:'pot', target:'gsl',     value:OT.pot_gsl     },
+    { source:'pot', target:'hous',    value:OT.pot_hous    },
+    { source:'pot', target:'trnsinv', value:OT.pot_transit },
+  ];
+  const otOrder = ['edu_inv','debt','gsl','hous','trnsinv'];
+  const san = d3.sankey()
+    .nodeId(d => d.id).nodeWidth(16).nodePadding(22)
+    .nodeSort((a,b) => {
+      const ai = otOrder.indexOf(a.id), bi = otOrder.indexOf(b.id);
+      if (ai >= 0 && bi >= 0) return ai - bi;
+      if (ai >= 0) return 1; if (bi >= 0) return -1;
+      return (a.layer||0) - (b.layer||0);
+    })
+    .nodeAlign(d => d.layer).extent([[18, 8], [W - 18, H - 24]]);
+  const graph = san({ nodes: otNodes.map(d=>Object.assign({},d)), links: otLinks.map(d=>Object.assign({},d)) });
+  const svg = d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('class','viz-static');
+
+  const linkStroke = d => {
+    if (d.target.id === 'gsl')     return C.gslBlue;
+    if (d.target.id === 'edu_inv') return C.leafGreen;
+    if (d.target.id === 'debt')    return C.leafGreen;
+    if (d.target.id === 'trnsinv') return C.transitPurple;
+    if (d.target.id === 'hous')    return '#4a4a4a';
+    if (d.source.id === 'edu_res') return C.forestDeep;
+    if (d.source.id === 'pris')    return C.savingsRed;
+    if (d.source.id === 'i15')     return C.savingsRed;
+    if (d.source.id === 'eff')     return C.savingsRed;
+    return C.amber;
+  };
+
+  svg.append('g').selectAll('path').data(graph.links).join('path')
+    .attr('fill','none').attr('stroke', linkStroke)
+    .attr('stroke-opacity', .22).attr('stroke-width', d => Math.max(1.5, d.width))
+    .attr('d', d3.sankeyLinkHorizontal()).style('pointer-events','none');
+
+  const ng = svg.append('g').selectAll('g').data(graph.nodes).join('g')
+    .style('cursor', d => d.tip ? 'help' : 'default')
+    .on('mouseenter', (ev,d) => { if(d.tip) showTip(ev,d.tip); })
+    .on('mousemove',  (ev,d) => { if(d.tip) showTip(ev,d.tip); })
+    .on('mouseleave', hideTip);
+
+  ng.append('rect').attr('rx',3).attr('x',d=>d.x0).attr('y',d=>d.y0)
+    .attr('width',d=>d.x1-d.x0).attr('height',d=>Math.max(2,d.y1-d.y0))
+    .attr('fill',d=>d.color).attr('fill-opacity',.65).attr('stroke','#ebe5cc').attr('stroke-width',1);
+
+  ng.append('text').attr('class','s-label')
+    .attr('text-anchor', d => d.x0 < W*.55 ? 'start' : 'end')
+    .attr('x', d => d.x0 < W*.55 ? d.x1+8 : d.x0-8)
+    .attr('y', d => (d.y0+d.y1)/2 - LINE_H / 4)
+    .text(d => d.name);
+
+  ng.append('text').attr('class','s-amt')
+    .attr('text-anchor', d => d.x0 < W*.55 ? 'start' : 'end')
+    .attr('x', d => d.x0 < W*.55 ? d.x1+8 : d.x0-8)
+    .attr('y', d => (d.y0+d.y1)/2 + LINE_H)
+    .text(d => d.id === 'keep' ? fmtD(OT.edu_keep + OT.gen_keep) : fmtD(d.value));
+}
+renderOnetime();
+
+// ── RESIZE ──
+let rsT;
+window.addEventListener('resize', () => {
+  clearTimeout(rsT);
+  rsT = setTimeout(() => {
+    _baseLayout = null;
+    mainEl.innerHTML = '';   // clear so drawSankey creates fresh SVG at new size
+    renderMain(curYr);
+    renderOnetime();
+  }, 250);
+});
+</script>
+{% endraw %}

@@ -1,0 +1,199 @@
+{% raw %}
+<div id="drive-collage"></div>
+<h1 id="collage-title">My Story</h1>
+<style>
+  :root { --collage-height: 70vh; }
+  @font-face {
+  font-family: 'VS John Muir Serif';
+  src: url('/assets/fonts/VSJohnMuirSerif.woff2') format('woff2');
+  font-display: swap;
+}
+
+  #drive-collage {
+    position: relative;
+    width: 100%;
+    height: var(--collage-height);
+    overflow: hidden;
+    background: transparent;
+  }
+  #drive-collage img {
+    position: absolute;
+    max-width: 35%;
+    max-height: 35%;
+    width: auto;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    opacity: 0;
+    transition: opacity 1s ease;
+    pointer-events: none;
+  }
+  .visible { opacity: 1 !important; }
+  
+#collage-title { 
+  position: absolute; 
+  left: 50%; 
+  top: 50%; 
+  transform: translate(-50%, -50%) !important;
+  font-family: 'VS John Muir Serif', serif !important; 
+  font-size: 4em; 
+  color: #ffa71b; 
+  text-align: center; 
+  pointer-events: none; 
+}
+
+  @media screen and (max-width: 768px) {
+    #drive-collage img { max-width: 45%; max-height: 45%; }
+  }
+</style>
+<script>
+const driveLinks = [
+  "https://drive.google.com/file/d/10Z3yjNpSbh6MOTK51A83xLU7F36iMgts/view?usp=drive_link",
+  "https://drive.google.com/file/d/1dkuESVDx9T-WDu4u2oIxnM14QX4QWGn4/view?usp=drive_link",
+  "https://drive.google.com/file/d/17rtyD_8_V4MFizNBzELwuxGXjh0cxfzW/view?usp=drive_link",
+  "https://drive.google.com/file/d/10ZhdxkVarhtWMQl-aq5pYh79bAvF-o9H/view?usp=drive_link",
+  "https://drive.google.com/file/d/1U2RFAA4nL9sGbCwX58NhBF39vA-sKkdw/view?usp=drive_link",
+  "https://drive.google.com/file/d/178c_lSq6ckrQhF76QXYEf3R6hX-EiLo4/view?usp=drive_link",
+  "https://drive.google.com/file/d/1Fy6MUxbLcELqgq7N3B0TjyO-OVJNrS45/view?usp=drive_link",
+  "https://drive.google.com/file/d/1DErMVFpOwlZk7qF-K_cFNjGyr3S8WTC2/view?usp=drive_link",
+  "https://drive.google.com/file/d/19uiyL7u98Dc5qJK6EFixBc4u2mHz8Jwa/view?usp=drive_link",
+  "https://drive.google.com/file/d/18N7oqKYi6Kq3MKFn7FJjpmwSIgcIU6ih/view?usp=drive_link",
+  "https://drive.google.com/file/d/1zGs9ayHjgRkSIR1S4KBDFzkMUTVj2o7l/view?usp=drive_link",
+  "https://drive.google.com/file/d/1t7m9mZVvLbGmXQzz0vlGRqtYvElEKaq7/view?usp=drive_link",
+  "https://drive.google.com/file/d/1sh3F0-bRbP4S13IjhAMPeHO22CIhajI3/view?usp=drive_link",
+  "https://drive.google.com/file/d/1J1VxgB7jPGMoEYfRtz_ccCaHswzAPDR0/view?usp=drive_link",
+  "https://drive.google.com/file/d/1cQ4wKb0u5mqMUnKrmnlE3bKWM2vpdDDJ/view?usp=drive_link",
+  "https://drive.google.com/file/d/13tpstvKamFBl18YvLkgc7mSGae-lV3hJ/view?usp=drive_link",
+  "https://drive.google.com/file/d/1mzMq1c9OG4Y-TvT3gRdUHjMUy9zmZZC8/view?usp=drive_link",
+  "https://drive.google.com/file/d/1TSp9LKA_16mFGkL-lFbSRHy8fVBf1hdp/view?usp=drive_link",
+  "https://drive.google.com/file/d/1sFZS9PsyoTcv6sLOiGj184V84luquvqA/view?usp=drive_link",
+  "https://drive.google.com/file/d/1fOzpesWJ7iJbf_DhRar52VgejpVyvW79/view?usp=drive_link",
+  "https://drive.google.com/file/d/1yauGjPUzLq5elQRzl1jrWRmE8iX3G1dl/view?usp=drive_link",
+  "https://drive.google.com/file/d/1qtV6chkXBpM0o_njVoYpXOlx0zxWHlsw/view?usp=drive_link",
+  "https://drive.google.com/file/d/1l7GONkZDpAsXb1o6dnCqZR2PmZ8DJMO5/view?usp=drive_link",
+  "https://drive.google.com/file/d/1dASDrex7VIVMkrLRo4ckwt9Huzx3jz3m/view?usp=drive_link",
+  "https://drive.google.com/file/d/1P1yG11VwI6A7DyJnPuMgcem277JDhQNe/view?usp=drive_link",
+  "https://drive.google.com/file/d/1GbXKmUA5pf2nhDf6siM4Stm7HzjoyMlO/view?usp=drive_link",
+  "https://drive.google.com/file/d/1DpvtmTXD5PtGOE8Cjt1v3AHzzqGdpbaN/view?usp=drive_link",
+  "https://drive.google.com/file/d/1skvT6mt6VvNDp_RUewemG3_EqtLZmHtU/view?usp=drive_link",
+  "https://drive.google.com/file/d/18RwofeYv-GnpMhtiq4vUHCcLCO5o7dsQ/view?usp=drive_link",
+  "https://drive.google.com/file/d/1ztQ5Ni-fzbX-oLyofWirqv1LRsQxsPKe/view?usp=drive_link",
+  "https://drive.google.com/file/d/1ictmXXd7_J_nh9ki1Ds52xT1Z7310Frq/view?usp=drive_link",
+  "https://drive.google.com/file/d/15oYWf_LwCI5huV4JUo_1yuyT_mFsMeKi/view?usp=drive_link",
+  "https://drive.google.com/file/d/1HQ9D_KBulcqzrOUcYWZvOtPa2B5yiu6S/view?usp=drive_link",
+  "https://drive.google.com/file/d/1ZSjH-42LJo97InCNPaMypHay8i8q0YEC/view?usp=drive_link",
+  "https://drive.google.com/file/d/1IPj7bfKip2Oer3T1KEkx7yWPh9mdnEVe/view?usp=drive_link",
+  "https://drive.google.com/file/d/1-Q59SGojvsxNIwMzzMWOB5cAyh35y8NN/view?usp=drive_link",
+  "https://drive.google.com/file/d/12Va-DnweUD1w91ivKg1whz3ZPP-hA7TC/view?usp=drive_link",
+  "https://drive.google.com/file/d/1fZ6V_ccetx3-UFW1GjZ3cwcpefKsSmqg/view?usp=drive_link",
+  "https://drive.google.com/file/d/1xL1ThisH7quFH8BeJvzvgNbNW9nTcuiY/view?usp=drive_link",
+  "https://drive.google.com/file/d/1vZbXDpKMYNlCoOFueyX2fVWhkN3vIZ10/view?usp=drive_link",
+  "https://drive.google.com/file/d/1w45Gg42XOAsFGtrtKdTx7CLNZgbfks5M/view?usp=drive_link",
+  "https://drive.google.com/file/d/1ytUjWYukh5Y4wbqch1XK6E_qRp6VraLJ/view?usp=drive_link",
+  "https://drive.google.com/file/d/1APtvPqlZTLoFFg0sPE76eIjdxGJ7dzaw/view?usp=drive_link",
+  "https://drive.google.com/file/d/1nn_yjtnRIK7ErHdxArlSPMr_iYuCkteC/view?usp=drive_link",
+  "https://drive.google.com/file/d/1UcompD3geSQ1PgL0ChO-XSxH-x8RnsI2/view?usp=drive_link",
+  "https://drive.google.com/file/d/1_fzfC_HUWlZkxPBWVSRbW3B6Uhso9bBf/view?usp=drive_link",
+  "https://drive.google.com/file/d/1nnL7Dopo_JYYqv3wDbqlShRpwBR0obfn/view?usp=drive_link",
+  "https://drive.google.com/file/d/1zVCNaApC64nq87dcQ367rh8QCPQ7B0JU/view?usp=drive_link",
+  "https://drive.google.com/file/d/1gzDz3rorXhoAI5NUb4bcJNZl1UBU0z1D/view?usp=drive_link",
+  "https://drive.google.com/file/d/19IJnKtNQpUK5PMsDHhH-2aGwXu7fZrRC/view?usp=drive_link",
+  "https://drive.google.com/file/d/1Eoj9CB65bV6Xa1hcqUSti5MnmZ3z24x9/view?usp=drive_link",
+  "https://drive.google.com/file/d/1AzMolaeRTtWYiVrO6rCmCJ9dlRa_eZVr/view?usp=drive_link",
+  "https://drive.google.com/file/d/1xYFS3gF4ngJrvdNVAr9lXCE-xrcLAg1t/view?usp=drive_link",
+  "https://drive.google.com/file/d/1s22Nu0m6IZj32fXf7JgD7mVRtAz2zNyX/view?usp=drive_link",
+  "https://drive.google.com/file/d/199t0ibupYRU0UP1iWOnwNqsPAXDn8421/view?usp=drive_link",
+  "https://drive.google.com/file/d/1p9clRtzg1uUD3IspSa6BNuBLNdc9CBkK/view?usp=drive_link",
+  "https://drive.google.com/file/d/1v00XCBI_aaOdU3InjkR-6PG3JS6Ujc6a/view?usp=drive_link",
+  "https://drive.google.com/file/d/1nKPOiR3bzQBTDcoTwvnp3JPvEFCQ90uf/view?usp=drive_link",
+  "https://drive.google.com/file/d/1xlg6qZKUHzSaMmRUL4dPfwzDSZLD3Oil/view?usp=drive_link",
+  "https://drive.google.com/file/d/1vwrftYfxRoHXN1h-KdgwWJcGJv2jQNPO/view?usp=drive_link",
+  "https://drive.google.com/file/d/1u0YUbBCWcMepjZf1Tv587dccmCBtWcGq/view?usp=drive_link",
+  "https://drive.google.com/file/d/1kmDhvkVpyVOToiDcFMfaJC-ibD7MkjAg/view?usp=drive_link",
+  "https://drive.google.com/file/d/1mVYxAwWXmhfXN87qy4Un58cumjml4AxH/view?usp=drive_link"
+];
+
+const ids = driveLinks.map(l => {
+  const m = l.match(/\/d\/([^/]+)\//);
+  return m ? m[1] : null;
+}).filter(Boolean);
+
+function candidateUrls(id){
+  return [
+    `https://drive.google.com/uc?export=view&id=${id}`,
+    `https://docs.google.com/uc?export=download&id=${id}`,
+    `https://drive.google.com/thumbnail?id=${id}&sz=w1024`,
+    `https://drive.google.com/uc?id=${id}`
+  ];
+}
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+const container = document.getElementById('drive-collage');
+
+function loadWithFallback(imgEl, urls, onSuccess, onFail){
+  let idx = 0;
+  function tryNext(){
+    if(idx >= urls.length){ onFail(); return; }
+    imgEl.src = urls[idx++];
+    imgEl.onload = () => onSuccess();
+    imgEl.onerror = () => setTimeout(tryNext, 150);
+  }
+  tryNext();
+}
+
+function keepInBounds(img){
+  const rect = img.getBoundingClientRect();
+  const containerRect = container.getBoundingClientRect();
+  let leftPercent = parseFloat(img.style.left);
+  let topPercent = parseFloat(img.style.top);
+  const containerWidth = containerRect.width;
+  const containerHeight = containerRect.height;
+  if(rect.left < containerRect.left) leftPercent += ((containerRect.left - rect.left)/containerWidth)*110;
+  if(rect.right > containerRect.right) leftPercent -= ((rect.right - containerRect.right)/containerWidth)*110;
+  if(rect.top < containerRect.top) topPercent += ((containerRect.top - rect.top)/containerHeight)*110;
+  if(rect.bottom > containerRect.bottom) topPercent -= ((rect.bottom - containerRect.bottom)/containerHeight)*110;
+  img.style.left = leftPercent + '%';
+  img.style.top = topPercent + '%';
+}
+
+function addImage(id){
+  const img = document.createElement('img');
+  const top = 5 + Math.random() * 90;
+  const left = 5 + Math.random() * 90;
+  Object.assign(img.style, {
+    top: top + '%',
+    left: left + '%',
+    transform: `translate(-50%,-50%) rotate(${(Math.random()*20)-10}deg)`,
+    zIndex: Date.now()
+  });
+  container.appendChild(img);
+  loadWithFallback(img, candidateUrls(id), () => {
+    keepInBounds(img);
+    img.classList.add('visible');
+    setTimeout(() => img.classList.remove('visible'), 10000 + Math.random()*10000);
+  }, () => img.remove());
+}
+
+function startFlow(){
+  const shuffledIds = shuffle(ids.slice());
+  let counter = 0;
+  for(let i = 0; i < 3; i++){
+    addImage(shuffledIds[counter % shuffledIds.length]);
+    counter++;
+  }
+  setInterval(()=>{
+    addImage(shuffledIds[counter % shuffledIds.length]);
+    counter++;
+  }, 1500);
+}
+
+startFlow();
+</script>
+{% endraw %}

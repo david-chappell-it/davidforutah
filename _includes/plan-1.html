@@ -1,0 +1,207 @@
+{% raw %}
+
+
+
+
+<style>
+@font-face {
+  font-family: 'VS Trailhead';
+  src: url('/assets/fonts/VSTrailhead-Clean.woff2') format('woff2');
+}
+#stage, #stage * { margin: 0; padding: 0; box-sizing: border-box; }
+
+#stage {
+  width: 100%;
+  height: 500px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.card {
+  position: absolute;
+  background: #dcd2ab;
+  color: #3a5410;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: 'VS Trailhead', sans-serif;
+  font-size: 12.5px;
+  line-height: 1.5;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  width: var(--cw, 200px);
+}
+.card .attr {
+  margin-top: 7px;
+  font-size: 11px;
+  color: #59841b;
+  font-weight: 500;
+  font-family: 'VS Trailhead', sans-serif;
+}
+</style>
+<div id="stage"></div>
+<script>
+const quotes = [
+  "Utah's air quality is getting worse. Families deserve to breathe clean air.",
+  "Working two jobs and still can't afford to start a family. Something has to change.",
+  "Our lawmakers should answer to voters, not to whoever writes the biggest check.",
+  "Zoning laws in Utah make it illegal to build the affordable homes we desperately need.",
+  "Young people in Utah can't afford to move out. Rent has gotten completely out of hand.",
+  "Gerrymandering lets politicians pick their voters instead of the other way around. That has to stop.",
+  "When rent eats more than half your paycheck, there's nothing left to save or build a life with.",
+  "Corporate investors are buying up Provo neighborhoods and pricing out the people who actually live here.",
+  "Utah needs lawmakers who come from working families and remember where they came from.",
+  "Politicians should be transparent about who funds them and who they're really working for.",
+  "Every law passed has consequences. Lawmakers should be held accountable for the harm they cause.",
+  "Housing in Utah has never been less affordable. It's a crisis and it needs to be treated like one.",
+  "Utah's streets are built for cars, not people. We need safer roads for pedestrians and cyclists.",
+  "Walking or biking in most Utah cities still feels dangerous. That shouldn't be acceptable.",
+  "First-time homebuyers are being outbid by investment firms. We need policies that put families first.",
+  "Our communities would thrive with better sidewalks, crosswalks, and public transit options.",
+  "Driving everywhere for everything is expensive, isolating, and bad for our health. There's a better way.",
+  "Local businesses built Utah. We shouldn't let out-of-state corporations push them out.",
+  "Utah's public lands belong to everyone. We can't let them be sold off or destroyed.",
+  "The Great Salt Lake is shrinking fast. Saving it needs to be treated as a state emergency.",
+  "Our justice system should focus on helping people rebuild their lives, not just punishing them.",
+  "Utah's water laws are outdated and broken. We need real reform before the wells run dry.",
+  "Sprawl is eating up Utah's land and water. It's time to build smarter and denser.",
+  "Division doesn't solve Utah's problems. We need leaders who bring people together.",
+  "Provo has lost most of its local grocery stores over the past 50 years. Consolidation is killing our communities.",
+  "Public transit in Utah should be cheaper and easier than driving. Right now it's neither.",
+  "Every kid in Utah should have access to a free school lunch. No child should go hungry at school.",
+  "We can't solve the housing shortage without fixing zoning laws that block new construction.",
+  "Low-income Utahns are being left behind. Our state government needs to do more.",
+  "People should be able to walk to the grocery store or work without risking their lives.",
+  "Utah lawmakers keep passing bills for their donors instead of their constituents.",
+  "Children should be able to get around their neighborhoods without needing a car.",
+  "Utah cities need to grow up, not just out. Denser neighborhoods are part of the solution.",
+  "More Utahns should have a direct say in the laws that govern them.",
+  "The Great Salt Lake is one of Utah's greatest treasures. We are watching it disappear.",
+];
+
+const stage = document.getElementById('stage');
+let activeCards = [];
+let available = [...quotes];
+let W, H, CARD_W, MAX_VISIBLE;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function measure() {
+  W = stage.offsetWidth;
+  H = stage.offsetHeight || 300;
+  CARD_W = W < 480 ? Math.min(180, W - 30) : W > 900 ? 230 : 200;
+  MAX_VISIBLE = W < 480 ? 5 : W > 900 ? 15 : 10;
+  stage.style.setProperty('--cw', CARD_W + 'px');
+}
+function makeDraggable(el, card) {
+  el.addEventListener('mousedown', e => {
+    card.vx = 0; card.vy = 0;
+    startX = e.clientX; startY = e.clientY;
+    origX = card.x; origY = card.y;
+    const onMove = e => {
+      card.x = origX + e.clientX - startX;
+      card.y = origY + e.clientY - startY;
+    };
+    const onUp = () => {
+      card.vx = (Math.random() - 0.5) * 0.2;
+      card.vy = (Math.random() - 0.5) * 0.2;
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    };
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+    e.preventDefault();
+  });
+  let startX, startY, origX, origY;
+  el.addEventListener('touchstart', e => {
+    card.vx = 0; card.vy = 0;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    origX = card.x; origY = card.y;
+    e.preventDefault();
+  }, { passive: false });
+  el.addEventListener('touchmove', e => {
+    card.x = origX + e.touches[0].clientX - startX;
+    card.y = origY + e.touches[0].clientY - startY;
+    e.preventDefault();
+  }, { passive: false });
+  el.addEventListener('touchend', () => {
+    card.vx = (Math.random() - 0.5) * 0.2;
+    card.vy = (Math.random() - 0.5) * 0.2;
+  });
+}
+function spawnCard() {
+  measure();
+  if (activeCards.length >= MAX_VISIBLE) return;
+  if (available.length === 0) { available = [...quotes]; shuffle(available); }
+
+  const text = available.pop();
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `<div>${text}</div><div class="attr">— Everyday Utahn</div>`;
+  el.style.left = '0px';
+  el.style.top = '-400px';
+  stage.appendChild(el);
+
+  const cardH = el.offsetHeight || 100;
+let x, y, attempts = 0;
+do {
+  x = Math.random() * Math.max(1, W - CARD_W - 16) + 8;
+  y = Math.random() * Math.max(1, H - cardH - 16) + 8;
+  attempts++;
+} while (attempts < 20 && activeCards.some(c => 
+  Math.abs(c.x - x) < CARD_W + 10 && Math.abs(c.y - y) < (c.cardH || 100) + 10
+));
+  const speed = W < 480 ? 0.10 : 0.18;
+  const vx = (Math.random() - 0.5) * speed * 2 || 0.1;
+  const vy = (Math.random() - 0.5) * speed * 2 || 0.1;
+
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+
+  const card = { el, x, y, vx, vy, alive: true, cardH };
+  activeCards.push(card);
+  makeDraggable(el, card);
+  requestAnimationFrame(() => { el.style.opacity = '1'; });
+
+  const lifetime = 22000 + Math.random() * 7000;
+  setTimeout(() => {
+    card.alive = false;
+    el.style.opacity = '0';
+    setTimeout(() => {
+      el.remove();
+      activeCards = activeCards.filter(c => c !== card);
+    }, 650);
+  }, lifetime);
+}
+
+function move() {
+  measure();
+  activeCards.forEach(c => {
+    if (!c.alive) return;
+    c.x += c.vx;
+    c.y += c.vy;
+    const ch = c.el.offsetHeight || c.cardH;
+    if (c.x <= 0 || c.x + CARD_W >= W) { c.vx *= -1; c.x = Math.max(0, Math.min(W - CARD_W, c.x)); }
+    if (c.y <= 0 || c.y + ch >= H) { c.vy *= -1; c.y = Math.max(0, Math.min(H - ch, c.y)); }
+    c.el.style.left = c.x + 'px';
+    c.el.style.top = c.y + 'px';
+  });
+  requestAnimationFrame(move);
+}
+
+shuffle(available);
+measure();
+for (let i = 0; i < Math.min(4, MAX_VISIBLE); i++) setTimeout(() => spawnCard(), i * 350);
+setInterval(() => spawnCard(), 1400);
+move();
+
+const ro = new ResizeObserver(() => { measure(); });
+ro.observe(stage);
+</script>
+{% endraw %}

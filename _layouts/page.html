@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title }}</title>
+  <meta name="description" content="{{ page.description | escape }}">
+  <meta property="og:title" content="{{ page.title }}">
+  <meta property="og:description" content="{{ page.description | escape }}">
+  <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body{% if page.wide %} class="wide"{% endif %}>
+  <header>
+    <a class="name" href="/">David for Utah</a>
+    <a class="nav-donate" href="/donate">Donate</a>
+    <details>
+      <summary>Menu</summary>
+      <nav>
+        {% for item in site.data.nav %}<a href="{{ item.url }}"{% if item.url == page.url %} aria-current="page"{% endif %}>{{ item.name }}</a>
+        {% endfor %}
+      </nav>
+    </details>
+  </header>
+  <main>
+{{ content }}
+  </main>
+  <footer>
+    <h2>Socials</h2>
+    <p>
+      <a href="https://instagram.com/davidforutah">Instagram</a>
+      <a href="https://www.youtube.com/@davidforutah">YouTube</a>
+      <a href="https://www.facebook.com/people/David-for-Utah/61579835006240/">Facebook</a>
+      <a href="https://www.tiktok.com/@davidforutah">TikTok</a>
+      <a href="https://substack.com/@davidforutah">Substack</a>
+      <a href="https://x.com/davidforutah">X</a>
+      <a href="https://www.threads.com/@davidforutah">Threads</a>
+      <a href="https://bsky.app/profile/davidforutah.bsky.social">Bluesky</a>
+    </p>
+    <h2>Links</h2>
+    <p>
+      <a href="mailto:info@davidforutah.com?subject=Website%20Suggestion%3A%20">Suggest a Feature</a>
+      <a href="/priorities">Rank your Priorities</a>
+      <a href="/donate">Donate</a>
+      <a href="/volunteer">Volunteer</a>
+      <a href="https://disclosures.utah.gov/Search/PublicSearch/FolderDetails/1423707">My Financial Disclosures</a>
+      <a href="/privacy">Privacy Policies</a>
+      <a href="https://vote.utah.gov/">Register to Vote</a>
+      <a href="https://le.utah.gov/GIS/findDistrict.jsp">Find Your District</a>
+      <a href="/contact">Contact Me</a>
+    </p>
+    <p class="paid">PAID FOR BY DAVID FOR UTAH (not special interests)</p>
+  </footer>
+</body>
+</html>

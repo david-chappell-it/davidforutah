@@ -1,0 +1,24 @@
+{% raw %}
+<div id="poll-banner" style="padding: 8px 12px; text-align: center; font-weight: 500; font-size: 18px; line-height: 1.2;">
+<span id="poll-days"></span>
+<br/>
+<a href="/priorities" id="poll-link" style="color: #333; text-decoration: underline; font-size: 16px; display: inline-block; margin-top: 4px;">Rank your priorities for the 2027 session</a>
+</div>
+<script>
+  const pollClose = new Date(2027, 0, 15);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const pollDays = Math.round((pollClose - today) / 86400000);
+  let pollMsg;
+  if (pollDays > 1) pollMsg = `Only ${pollDays} days left to vote in the priorities poll! 🗳️`;
+  else if (pollDays === 1) pollMsg = 'The priorities poll closes tomorrow night! 🗳️';
+  else if (pollDays === 0) pollMsg = 'Last day! The priorities poll closes at 11:59 PM tonight. 🗳️';
+  else {
+    pollMsg = 'The priorities poll is closed. Thanks for weighing in! 🥳';
+    document.getElementById('poll-link').textContent = 'See the results';
+  }
+
+  document.getElementById('poll-days').textContent = pollMsg;
+</script>
+{% endraw %}
