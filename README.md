@@ -1,12 +1,7 @@
 # davidforutah.com
 
-GitHub Pages site (Jekyll, no build step of your own).
+An exact static copy of the Squarespace site, served by GitHub Pages.
 
-To change words, open the page's `.md` file, click the pencil, edit and commit.
-
-- Pages: `index.md`, `about.md`, `plan.md`, and so on
-- Menu: `_data/nav.yml`
-- Header and footer: `_layouts/page.html`
-- Look: `assets/site.css`
-- Interactive pieces (budget chart, collage, forms): `_includes/`
-- Short links like `/donate`: the matching `.html` file
+- Each page is its own `.html` file. Edit the words inside it.
+- Scripts, styles, fonts and images are in `sq/`, grouped by where they came from.
+- Short links like `/donate` are small redirect files.
